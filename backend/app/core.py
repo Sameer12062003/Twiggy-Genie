@@ -275,9 +275,41 @@ def add_item(x:AddItem,u:User=Depends(current_user),db:Session=Depends(get_db)):
     if c and c.restaurant_id!=r.id: raise HTTPException(409,'Active cart is for another restaurant')
     if not c: c=Cart(user_id=u.id,restaurant_id=r.id); db.add(c); db.flush()
     i=db.query(CartItem).filter_by(cart_id=c.id,dish_id=d.id).first()
-    if i: i.quantity+=x.quantity
+    new_quantity=(i.quantity if i else 0)+x.quantity
+    if new_quantity>50: raise HTTPException(422,'Maximum quantity per dish is 50')
+    if i: i.quantity=new_quantity
     else: db.add(CartItem(cart_id=c.id,dish_id=d.id,quantity=x.quantity,unit_price=d.price))
-    db.commit(); return cartdata(db,c)
+    db.flush()
+    total=sum(row.quantity*row.unit_price for row in db.query(CartItem).filter_by(cart_id=c.id).all())
+    if total>p.budget:
+        db.rollback()
+        raise HTTPException(422,f'Cart total ₹{total:.2f} would exceed your budget of ₹{p.budget:.2f}')
+    db.commit()
+    return cartdata(db,c)
+
+@app.patch('/api/cart/items/{dish_id}')
+def update_item_quantity(dish_id:str,x:AddItem,u:User=Depends(current_user),db:Session=Depends(get_db)):
+    c=getcart(db,u)
+    item=db.query(CartItem).filter_by(cart_id=c.id,dish_id=dish_id).first()
+    if not item: raise HTTPException(404,'Cart item not found')
+    p=profile(db,u)
+    old_quantity=item.quantity
+    item.quantity=x.quantity
+    total=sum(row.quantity*row.unit_price for row in db.query(CartItem).filter_by(cart_id=c.id).all())
+    if total>p.budget:
+        db.rollback()
+        raise HTTPException(422,f'Cart total ₹{total:.2f} would exceed your budget of ₹{p.budget:.2f}')
+    db.commit()
+    return cartdata(db,c)
+
+@app.delete('/api/cart')
+def clear_cart(u:User=Depends(current_user),db:Session=Depends(get_db)):
+    c=db.query(Cart).filter_by(user_id=u.id,status='ACTIVE').order_by(Cart.created_at.desc()).first()
+    if not c:
+        return {'cart_id':None,'items':[],'total':0}
+    db.query(CartItem).filter_by(cart_id=c.id).delete(synchronize_session=False)
+    db.commit()
+    return cartdata(db,c)
 @app.get('/api/cart')
 def view_cart(u:User=Depends(current_user),db:Session=Depends(get_db)):
     c=db.query(Cart).filter_by(user_id=u.id,status='ACTIVE').order_by(Cart.created_at.desc()).first(); return {'cart_id':None,'items':[],'total':0} if not c else cartdata(db,c)
@@ -290,6 +322,94 @@ def remove_item(dish_id:str,u:User=Depends(current_user),db:Session=Depends(get_
 def preview(x:Preview,u:User=Depends(current_user),db:Session=Depends(get_db)): return preview_order(db,u,getcart(db,u,x.cart_id))
 @app.post('/api/orders')
 def create_order(x:Place,u:User=Depends(current_user),db:Session=Depends(get_db)): return place_order(db,u,x.confirmation_id,x.high_value_confirmed)
+
+
+@app.get('/api/orders')
+def list_orders(
+    status: str | None = Query(None),
+    search: str | None = Query(None, max_length=200),
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    u: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Return the authenticated user's order history.
+    Supported status filters: active, delivered, cancelled.
+    """
+
+    q = db.query(Order).filter(Order.user_id == u.id)
+
+    status_filter = (status or '').strip().lower()
+
+    active_statuses = [
+        'PLACED',
+        'ACCEPTED',
+        'PREPARING',
+        'OUT_FOR_DELIVERY',
+    ]
+
+    if status_filter == 'active':
+        q = q.filter(Order.status.in_(active_statuses))
+    elif status_filter == 'delivered':
+        q = q.filter(Order.status == 'DELIVERED')
+    elif status_filter == 'cancelled':
+        q = q.filter(Order.status == 'CANCELLED')
+    elif status_filter not in ('', 'all'):
+        raise HTTPException(
+            422,
+            'Status must be all, active, delivered or cancelled'
+        )
+
+    orders = q.order_by(Order.created_at.desc()).all()
+
+    # Search by order ID, restaurant name or ordered dish name.
+    term = (search or '').strip().lower()
+
+    if term:
+        matched = []
+
+        for order in orders:
+            restaurant = db.get(Restaurant, order.restaurant_id)
+            items = db.query(OrderItem).filter_by(
+                order_id=order.id
+            ).all()
+
+            searchable = [
+                order.id,
+                restaurant.name if restaurant else '',
+                *(item.dish_name for item in items),
+            ]
+
+            if any(term in str(value).lower() for value in searchable):
+                matched.append(order)
+
+        orders = matched
+
+    total = len(orders)
+    page_orders = orders[offset:offset + limit]
+
+    results = []
+
+    for order in page_orders:
+        data = order_data(db, order)
+        restaurant = db.get(Restaurant, order.restaurant_id)
+
+        data['restaurant_name'] = (
+            restaurant.name if restaurant else 'Unknown restaurant'
+        )
+
+        results.append(data)
+
+    return {
+        'orders': results,
+        'total': total,
+        'limit': limit,
+        'offset': offset,
+    }
+
+
+
 @app.get('/api/orders/{oid}')
 def track(oid:str,u:User=Depends(current_user),db:Session=Depends(get_db)):
     o=db.query(Order).filter_by(id=oid,user_id=u.id).first()

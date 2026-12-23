@@ -58,13 +58,42 @@ type OrderResponse = {
   order_id?: string;
   status?: string;
   total?: number;
+  estimated_eta_minutes?: number;
 };
 
-const starterPrompts = [
-  'Find vegetarian food near me',
-  'Show me Jain-friendly options',
-  'I want something under ₹300',
-  'Help me order a quick dinner',
+const orderStages = [
+  'PLACED',
+  'ACCEPTED',
+  'PREPARING',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+];
+
+const foodCategories = [
+  {
+    name: 'South Indian',
+    note: 'Comforting classics',
+    prompt: 'Find highly rated South Indian vegetarian food near me',
+    image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=720&q=85',
+  },
+  {
+    name: 'North Indian',
+    note: 'Rich & flavourful',
+    prompt: 'Find North Indian food near me under my budget',
+    image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=720&q=85',
+  },
+  {
+    name: 'Biryani',
+    note: 'Aromatic favourites',
+    prompt: 'Show me the best biryani options available near me',
+    image: 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=720&q=85',
+  },
+  {
+    name: 'Healthy bowls',
+    note: 'Fresh & balanced',
+    prompt: 'Find healthy vegetarian bowls and meals near me',
+    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=720&q=85',
+  },
 ];
 
 const toolLabels: Record<string, string> = {
@@ -108,6 +137,7 @@ export default function Home() {
 
   const [preview, setPreview] = useState<Preview | null>(null);
   const [order, setOrder] = useState<OrderResponse | null>(null);
+  const [additionalConfirmed, setAdditionalConfirmed] = useState(false);
 
   const [error, setError] = useState('');
   const [setupOpen, setSetupOpen] = useState(false);
@@ -173,6 +203,17 @@ export default function Home() {
     });
   }, [messages, activeTool]);
 
+  useEffect(() => {
+    const checkApi = () => {
+      api('/health')
+        .then(() => setApiStatus('online'))
+        .catch(() => setApiStatus('offline'));
+    };
+
+    window.addEventListener('focus', checkApi);
+    return () => window.removeEventListener('focus', checkApi);
+  }, []);
+
   async function createSession(e: FormEvent) {
     e.preventDefault();
     setError('');
@@ -230,6 +271,14 @@ export default function Home() {
 
     if (!clean || busy || !token) return;
 
+    // If the user asks to track their latest order, pass its exact ID to the agent.
+    // This avoids relying solely on model memory for order identification.
+    const trackingIntent = /\b(track|status|where is|update on)\b.*\b(order|delivery|it)\b|^track\s*(my\s*)?(order|it)?\s*$/i.test(clean);
+    const messageForAgent =
+      trackingIntent && order?.id
+        ? `${clean} (My latest order ID is ${order.id}. Please call track_order for this exact order.)`
+        : clean;
+
     setInput('');
     setError('');
     setBusy(true);
@@ -265,7 +314,7 @@ export default function Home() {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
-            message: clean,
+            message: messageForAgent,
             thread_id: threadId.current,
           }),
         },
@@ -366,8 +415,8 @@ export default function Home() {
           { method: 'DELETE' },
         );
       } else {
-        await api('/api/cart/items', token, {
-          method: 'POST',
+        await api(`/api/cart/items/${dishId}`, token, {
+          method: 'PATCH',
           body: JSON.stringify({
             dish_id: dishId,
             quantity,
@@ -402,6 +451,7 @@ export default function Home() {
       );
 
       setPreview(data);
+      setAdditionalConfirmed(false);
     } catch (err) {
       setError(
         err instanceof Error
@@ -425,17 +475,21 @@ export default function Home() {
           method: 'POST',
           body: JSON.stringify({
             confirmation_id: preview.confirmation_id,
-            high_value_confirmed: true,
+            high_value_confirmed: preview.requires_additional_confirmation
+              ? additionalConfirmed
+              : false,
           }),
         },
       );
 
       setOrder({
         id: data.id || data.order_id,
-        status: data.status,
-        total: data.total,
+        status: data.status || 'PLACED',
+        total: data.total ?? preview.cart.total,
+        estimated_eta_minutes: preview.estimated_eta_minutes,
       });
 
+      setAdditionalConfirmed(false);
       setPreview(null);
       setCart(null);
       setCartOpen(false);
@@ -471,29 +525,57 @@ export default function Home() {
   const formatted = (n: number) =>
     `₹${Math.round(n).toLocaleString('en-IN')}`;
 
+  const currentOrderStage = orderStages.indexOf(
+    (order?.status || 'PLACED').toUpperCase(),
+  );
+
   function renderMessage(content: string) {
     return content.split('\n').map((line, index) => {
-      const parts = line.split(/(\*\*.*?\*\*)/g);
+      const trimmed = line.trim();
+      if (!trimmed) return <div className="message-spacer" key={index} />;
+
+      const isBullet = /^[-•]\s+/.test(trimmed);
+      const isNumbered = /^\d+[.)]\s+/.test(trimmed);
+      const isHeading = /^\*\*[^*].*\*\*$/.test(trimmed) && trimmed.length < 90;
+      const cleanLine = isBullet
+        ? trimmed.replace(/^[-•]\s+/, '')
+        : isNumbered
+          ? trimmed.replace(/^\d+[.)]\s+/, '')
+          : isHeading
+            ? trimmed.slice(2, -2)
+            : line;
+
+      const parts = cleanLine.split(/(\*\*.*?\*\*)/g);
+      const formatted = parts.map((part, partIndex) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return <strong key={partIndex}>{part.slice(2, -2)}</strong>;
+        }
+        return part;
+      });
+
+      if (isHeading) {
+        return <h3 className="message-heading" key={index}>{formatted}</h3>;
+      }
 
       return (
-        <p key={index}>
-          {parts.map((part, partIndex) => {
-            if (
-              part.startsWith('**') &&
-              part.endsWith('**')
-            ) {
-              return (
-                <strong key={partIndex}>
-                  {part.slice(2, -2)}
-                </strong>
-              );
-            }
-
-            return part;
-          })}
+        <p
+          key={index}
+          className={[
+            isBullet ? 'message-bullet' : '',
+            isNumbered ? 'message-numbered' : '',
+          ].filter(Boolean).join(' ')}
+        >
+          {isBullet && <span className="bullet-mark">•</span>}
+          {isNumbered && <span className="number-mark">{trimmed.match(/^\d+/)?.[0]}.</span>}
+          <span>{formatted}</span>
         </p>
       );
     });
+  }
+
+  function trackLatestOrder() {
+    if (!order?.id) return;
+    void sendMessage(`Track my order ${order.id}`);
   }
 
   return (
@@ -638,6 +720,94 @@ export default function Home() {
             </div>
           </div>
 
+          {order?.id && (
+            <section className="order-status-card" aria-label="Latest order status">
+              <div className="order-status-top">
+                <div>
+                  <div className="eyebrow">YOUR LATEST ORDER</div>
+                  <strong>{order.id}</strong>
+                  <span className="order-status-sub">
+                    {order.status || 'PLACED'}
+                    {order.estimated_eta_minutes
+                      ? ` · Estimated ${order.estimated_eta_minutes} min`
+                      : ''}
+                  </span>
+                </div>
+                <button
+                  className="track-order-btn"
+                  onClick={trackLatestOrder}
+                  disabled={busy}
+                >
+                  <MapPin size={14} />
+                  Track order
+                </button>
+              </div>
+              <div className="order-timeline">
+                {orderStages.map((stage, index) => {
+                  const done = currentOrderStage >= index;
+                  const active = currentOrderStage === index;
+                  return (
+                    <div
+                      className={`order-stage ${done ? 'done' : ''} ${active ? 'current' : ''}`}
+                      key={stage}
+                    >
+                      <span className="stage-dot">
+                        {done ? <Check size={11} /> : index + 1}
+                      </span>
+                      <span>{stage.replaceAll('_', ' ')}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <section
+            className={`discover-panel ${messages.length > 1 ? 'discover-panel-compact' : ''}`}
+            aria-label="Food discovery"
+          >
+              <div className="discover-hero">
+                <div className="discover-hero-copy">
+                  <span className="discover-kicker"><Sparkles size={12} /> A little inspiration for today</span>
+                  <h2>Good food.<br /><em>Good mood.</em></h2>
+                  <p>Tell Genie what sounds delicious. We’ll help you find a meal that fits your taste and budget.</p>
+                  <button type="button" className="discover-cta" onClick={() => sendMessage('Help me discover something delicious to eat today')}>
+                    Discover my next meal <ArrowUp size={14} />
+                  </button>
+                </div>
+                <div className="discover-hero-art" role="img" aria-label="A colourful spread of fresh food">
+                  <span className="hero-art-tag"><Leaf size={12} /> Made around you</span>
+                </div>
+              </div>
+
+              <div className="discover-section-head">
+                <div>
+                  <span className="discover-kicker">EXPLORE THE CRAVINGS</span>
+                  <h2>What are you in the mood for?</h2>
+                </div>
+                <span className="discover-side-note">Tap a cuisine to ask Genie</span>
+              </div>
+              <div className="food-category-grid">
+                {foodCategories.map((category) => (
+                  <button
+                    type="button"
+                    className="food-category-card"
+                    key={category.name}
+                    onClick={() => sendMessage(category.prompt)}
+                    disabled={!ready}
+                  >
+                    <img src={category.image} alt="" loading="lazy" />
+                    <span className="food-category-shade" />
+                    <span className="food-category-copy">
+                      <b>{category.name}</b>
+                      <small>{category.note}</small>
+                    </span>
+                    <span className="food-category-arrow"><ArrowUp size={13} /></span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
           <div className="messages">
 
             <div className="date-divider">
@@ -662,12 +832,9 @@ export default function Home() {
                     message.tools.length > 0 && (
                       <div className="tool-trace">
                         <Check size={12} />
-                        Used: {message.tools
-                          .map(
-                            (tool) =>
-                              toolLabels[tool] || tool,
-                          )
-                          .join(', ')}
+                        Used: {Array.from(new Set(message.tools))
+                          .map((tool) => toolLabels[tool] || tool)
+                          .join(' · ')}
                       </div>
                     )}
 
@@ -692,29 +859,6 @@ export default function Home() {
             <div ref={bottomRef} />
           </div>
 
-          {/* Starter suggestions */}
-
-          {messages.length === 1 && !busy && (
-            <div className="suggestions">
-              <div className="suggestion-caption">
-                TRY ASKING GENIE
-              </div>
-
-              <div className="suggestion-grid">
-                {starterPrompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    onClick={() => sendMessage(prompt)}
-                    disabled={!ready}
-                  >
-                    <Sparkles size={13} />
-                    {prompt}
-                    <ArrowUp size={12} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Errors */}
 
@@ -730,6 +874,29 @@ export default function Home() {
               </button>
             </div>
           )}
+
+          {/* Persistent order context and quick actions */}
+          {cart && cart.items.length > 0 && (
+            <button
+              type="button"
+              className="chat-cart-strip"
+              onClick={() => setCartOpen(true)}
+            >
+              <span className="chat-cart-icon"><ShoppingBag size={15} /></span>
+              <span className="chat-cart-copy">
+                <b>{itemCount} {itemCount === 1 ? 'item' : 'items'} in your cart</b>
+                <small>Review your selection · {formatted(cart.total)}</small>
+              </span>
+              <span className="chat-cart-action">View cart <ArrowUp size={12} /></span>
+            </button>
+          )}
+
+          <div className="chat-quick-actions" aria-label="Quick prompts">
+            <span>TRY</span>
+            <button type="button" disabled={!ready || busy} onClick={() => sendMessage('Show me the menu')}>View menu</button>
+            <button type="button" disabled={!ready || busy} onClick={() => sendMessage('Find something under ₹300')}>Under ₹300</button>
+            <button type="button" disabled={!ready || busy} onClick={() => sendMessage('Show vegetarian options')}>Vegetarian</button>
+          </div>
 
           {/* Message composer */}
 
@@ -944,18 +1111,28 @@ export default function Home() {
                         )}
                       </b>
                     </p>
+                    <p className="preview-note">
+                      Nothing is ordered until you select “Confirm and place order”.
+                    </p>
 
                     {preview.requires_additional_confirmation && (
-                      <p className="warning">
-                        Additional confirmation is required
-                        for this order.
-                      </p>
+                      <label className="high-value-confirm">
+                        <input
+                          type="checkbox"
+                          checked={additionalConfirmed}
+                          onChange={(e) => setAdditionalConfirmed(e.target.checked)}
+                        />
+                        I explicitly approve this high-value order.
+                      </label>
                     )}
 
                     <button
                       className="primary-btn"
                       onClick={placeOrder}
-                      disabled={busy}
+                      disabled={
+                        busy ||
+                        (preview.requires_additional_confirmation && !additionalConfirmed)
+                      }
                     >
                       {busy
                         ? 'Placing order...'
@@ -965,7 +1142,10 @@ export default function Home() {
 
                     <button
                       className="text-btn"
-                      onClick={() => setPreview(null)}
+                      onClick={() => {
+                        setPreview(null);
+                        setAdditionalConfirmed(false);
+                      }}
                     >
                       Go back to cart
                     </button>

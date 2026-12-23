@@ -19,6 +19,52 @@ export type Cart = {
   total: number;
 };
 
+// ============================================
+// ORDER HISTORY TYPES
+// ============================================
+
+export type OrderStatus =
+  | 'PLACED'
+  | 'ACCEPTED'
+  | 'PREPARING'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'CANCELLED';
+
+export type OrderHistoryFilter =
+  | 'all'
+  | 'active'
+  | 'delivered'
+  | 'cancelled';
+
+export type OrderHistoryItem = {
+  dish_id: string;
+  name: string;
+  quantity: number;
+  unit_price: number;
+};
+
+export type OrderHistoryOrder = {
+  order_id: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  status: OrderStatus;
+  total: number;
+  created_at: string;
+  items: OrderHistoryItem[];
+};
+
+export type OrderHistoryResponse = {
+  orders: OrderHistoryOrder[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+// ============================================
+// GENERIC API REQUEST HANDLER
+// ============================================
+
 export async function api<T>(
   path: string,
   token?: string,
@@ -57,6 +103,42 @@ export async function api<T>(
 
   return data as T;
 }
+
+// ============================================
+// ORDER HISTORY API
+// ============================================
+
+export async function getOrders(
+  token: string,
+  options: {
+    status?: OrderHistoryFilter;
+    search?: string;
+    limit?: number;
+    offset?: number;
+  } = {},
+): Promise<OrderHistoryResponse> {
+  const params = new URLSearchParams();
+
+  if (options.status && options.status !== 'all') {
+    params.set('status', options.status);
+  }
+
+  if (options.search?.trim()) {
+    params.set('search', options.search.trim());
+  }
+
+  params.set('limit', String(options.limit ?? 20));
+  params.set('offset', String(options.offset ?? 0));
+
+  return api<OrderHistoryResponse>(
+    `/api/orders?${params.toString()}`,
+    token,
+  );
+}
+
+// ============================================
+// SERVER-SENT EVENTS (AI CHAT STREAMING)
+// ============================================
 
 export async function readSSE(
   response: Response,

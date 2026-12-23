@@ -1,0 +1,21 @@
+
+{
+  "forwardPorts": [3000, 8000, 8001],
+  "portsAttributes": {
+    "3000": {
+      "label": "Twiggy Genie Frontend",
+      "visibility": "public",
+      "onAutoForward": "notify"
+    },
+    "8000": {
+      "label": "Twiggy Genie FastAPI",
+      "visibility": "public",
+      "onAutoForward": "notify"
+    },
+    "8001": {
+      "label": "Twiggy Genie MCP",
+      "visibility": "private",
+      "onAutoForward": "silent"
+    }
+  }
+}

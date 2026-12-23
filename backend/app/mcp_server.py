@@ -72,13 +72,14 @@ def search_restaurants(
     ctx: Context,
     city: str = "",
     cuisine: str = "",
+    dish_name: str = "",
     veg: bool | None = None,
     max_price: float | None = None,
     min_rating: float = 0,
     max_eta: int | None = None,
     limit: int = 20,
 ) -> dict:
-    """Search open restaurants using profile and requested filters."""
+    """Search open restaurants by cuisine or specific dish name."""
 
     user_id = uid(ctx)
 
@@ -100,9 +101,9 @@ def search_restaurants(
 
         rows = []
 
-        restaurants = db.query(Restaurant).filter_by(
-            city=city or p.city,
-            is_open=True,
+        restaurants = db.query(Restaurant).filter(
+            Restaurant.city.ilike(city or p.city),
+            Restaurant.is_open.is_(True),
         ).all()
 
         for restaurant in restaurants:
@@ -123,6 +124,10 @@ def search_restaurants(
                 if allowed(dish, p)[0]
                 and (veg is not True or dish.veg_type == "veg")
                 and (max_price is None or dish.price <= max_price)
+                and (
+                    not dish_name
+                    or dish_name.lower() in dish.name.lower()
+                )
             ]
 
             if not eligible:
@@ -136,12 +141,27 @@ def search_restaurants(
             if max_eta is not None and estimated_eta > max_eta:
                 continue
 
+            matching_dishes = sorted(
+                eligible,
+                key=lambda dish: dish.price
+            )
+
             rows.append({
                 "id": restaurant.id,
                 "name": restaurant.name,
                 "cuisine": restaurant.cuisine,
                 "rating": restaurant.rating,
                 "estimated_eta_minutes": estimated_eta,
+                "matching_dishes": [
+                    {
+                        "id": dish.id,
+                        "name": dish.name,
+                        "price": dish.price,
+                        "rating": dish.rating,
+                        "prep_minutes": dish.prep_minutes,
+                    }
+                    for dish in matching_dishes[:5]
+                ],
             })
 
         rows.sort(
@@ -152,9 +172,10 @@ def search_restaurants(
         )
 
         return {
-            "restaurants": rows[:min(limit, 100)]
+            "city": city or p.city,
+            "count": len(rows),
+            "restaurants": rows[:min(limit, 100)],
         }
-
 
 # ---------------------------------------------------------
 # 2. GET MENU
@@ -353,6 +374,190 @@ def preview_order(ctx: Context) -> dict:
             user,
             cart,
         )
+
+
+# ---------------------------------------------------------
+# CART MANAGEMENT
+# ---------------------------------------------------------
+
+@mcp.tool()
+def remove_from_cart(
+    ctx: Context,
+    dish_id: str,
+) -> dict:
+    """Remove a specific dish completely from the active cart."""
+
+    user_id = uid(ctx)
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+
+        if not user:
+            raise ValueError("User not found")
+
+        cart = db.query(Cart).filter_by(
+            user_id=user.id,
+            status="ACTIVE",
+        ).first()
+
+        if not cart:
+            raise ValueError("Your cart is already empty")
+
+        item = db.query(CartItem).filter_by(
+            cart_id=cart.id,
+            dish_id=dish_id,
+        ).first()
+
+        if not item:
+            raise ValueError("Dish not found in your cart")
+
+        db.delete(item)
+        db.flush()
+
+        remaining_items = db.query(CartItem).filter_by(
+            cart_id=cart.id
+        ).count()
+
+        if remaining_items == 0:
+            cart.status = "CLEARED"
+
+        db.commit()
+
+        if cart.status == "CLEARED":
+            return {
+                "success": True,
+                "message": "Item removed. Cart is now empty.",
+                "items": [],
+                "total": 0,
+            }
+
+        return cartdata(db, cart)
+
+
+@mcp.tool()
+def clear_cart(ctx: Context) -> dict:
+    """Remove all items from the authenticated user's active cart."""
+
+    user_id = uid(ctx)
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+
+        if not user:
+            raise ValueError("User not found")
+
+        cart = db.query(Cart).filter_by(
+            user_id=user.id,
+            status="ACTIVE",
+        ).first()
+
+        if not cart:
+            return {
+                "success": True,
+                "message": "Your cart is already empty.",
+                "items": [],
+                "total": 0,
+            }
+
+        db.query(CartItem).filter_by(
+            cart_id=cart.id
+        ).delete(synchronize_session=False)
+
+        cart.status = "CLEARED"
+
+        db.commit()
+
+        return {
+            "success": True,
+            "message": "Your cart has been cleared.",
+            "items": [],
+            "total": 0,
+        }
+
+
+@mcp.tool()
+def set_cart_quantity(
+    ctx: Context,
+    dish_id: str,
+    quantity: int,
+) -> dict:
+    """Set the exact quantity of a dish in the active cart."""
+
+    user_id = uid(ctx)
+
+    if not isinstance(quantity, int) or isinstance(quantity, bool):
+        raise ValueError("Quantity must be an integer")
+
+    if not 1 <= quantity <= 50:
+        raise ValueError("Quantity must be between 1 and 50")
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+
+        if not user:
+            raise ValueError("User not found")
+
+        p = profile(db, user)
+
+        cart = db.query(Cart).filter_by(
+            user_id=user.id,
+            status="ACTIVE",
+        ).first()
+
+        if not cart:
+            raise ValueError("Your cart is empty")
+
+        item = db.query(CartItem).filter_by(
+            cart_id=cart.id,
+            dish_id=dish_id,
+        ).first()
+
+        if not item:
+            raise ValueError("Dish not found in your cart")
+
+        dish = db.get(Dish, dish_id)
+
+        if not dish:
+            raise ValueError("Dish not found")
+
+        is_allowed, reason = allowed(dish, p)
+
+        if not is_allowed:
+            raise ValueError(
+                f"Dish violates {reason} restriction"
+            )
+
+        if not cart.restaurant_id:
+            raise ValueError("Invalid cart restaurant")
+
+        restaurant = db.get(Restaurant, cart.restaurant_id)
+
+        if not restaurant or not restaurant.is_open:
+            raise ValueError("Restaurant closed")
+
+        old_quantity = item.quantity
+        item.quantity = quantity
+
+        db.flush()
+
+        total = sum(
+            cart_item.quantity * cart_item.unit_price
+            for cart_item in db.query(CartItem).filter_by(
+                cart_id=cart.id
+            ).all()
+        )
+
+        if total > p.budget:
+            item.quantity = old_quantity
+            db.rollback()
+            raise ValueError(
+                f"Cart total exceeds your budget of ₹{p.budget}"
+            )
+
+        db.commit()
+
+        return cartdata(db, cart)
+
 
 
 # ---------------------------------------------------------
