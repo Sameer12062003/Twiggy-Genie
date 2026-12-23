@@ -1,6 +1,7 @@
 import os, json, math, uuid, secrets, hashlib, hmac
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from fastapi.responses import StreamingResponse
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -80,10 +81,31 @@ class AddItem(BaseModel): dish_id:str; quantity:int=Field(default=1,ge=1,le=50)
 class Preview(BaseModel): cart_id:str|None=None
 class Place(BaseModel): confirmation_id:str; high_value_confirmed:bool=False
 class ProfilePatch(BaseModel): diet:Literal['veg','jain','eggetarian','nonveg']|None=None; allergens:list[str]|None=None; city:str|None=None; budget:float|None=None; address:str|None=None; lat:float|None=None; lng:float|None=None
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    thread_id: str | None = None
 
 Base.metadata.create_all(engine)
 app=FastAPI(title='Twiggy Genie Commerce API',version='1.0.0')
-app.add_middleware(CORSMiddleware,allow_origins=[x.strip() for x in os.getenv('CORS_ORIGINS','http://localhost:3000').split(',')],allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
+cors_origins = [
+    x.strip()
+    for x in os.getenv(
+        'CORS_ORIGINS',
+        'http://localhost:3000'
+    ).split(',')
+]
+
+cors_origins.append(
+    'https://orange-winner-5wx5r5w6w7wc7vpq-3000.app.github.dev'
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(set(cors_origins)),
+    allow_credentials=True,
+    allow_methods=['*'],
+    allow_headers=['*']
+)
 bearer=HTTPBearer(auto_error=False)
 def get_db():
     db=SessionLocal()
@@ -288,3 +310,86 @@ def advance(secret:str=Query(...),db:Session=Depends(get_db)):
     db.commit(); return {'advanced':result}
 @app.get('/api/internal/stats')
 def stats(db:Session=Depends(get_db)): return {'restaurants':db.query(Restaurant).count(),'dishes':db.query(Dish).count(),'users':db.query(User).count(),'orders':db.query(Order).count()}
+
+
+# ============================================================
+# AI CHAT ENDPOINT
+# ============================================================
+
+from app.agent import chat as agent_chat
+
+
+@app.post("/api/chat")
+async def chat_endpoint(
+    x: ChatRequest,
+    c: HTTPAuthorizationCredentials = Depends(bearer),
+    u: User = Depends(current_user),
+):
+    """
+    Authenticated Twiggy Genie conversational endpoint.
+    """
+
+    conversation_id = x.thread_id or str(uuid.uuid4())
+
+    result = await agent_chat(
+        bearer_token=c.credentials,
+        message=x.message,
+        thread_id=conversation_id,
+    )
+
+    return {
+        "success": True,
+        "response": result["response"],
+        "thread_id": result["thread_id"],
+        "message_count": result["message_count"],
+    }
+
+
+
+# ============================================================
+# STREAMING AI CHAT ENDPOINT
+# ============================================================
+
+from app.agent import stream_chat
+
+
+@app.post("/api/chat/stream")
+async def stream_chat_endpoint(
+    x: ChatRequest,
+    c: HTTPAuthorizationCredentials = Depends(bearer),
+    u: User = Depends(current_user),
+):
+    conversation_id = x.thread_id or str(uuid.uuid4())
+
+    async def event_generator():
+        try:
+            async for event in stream_chat(
+                bearer_token=c.credentials,
+                message=x.message,
+                thread_id=conversation_id
+            ):
+                yield (
+                    "data: "
+                    + json.dumps(event, ensure_ascii=False)
+                    + "\n\n"
+                )
+
+        except Exception:
+            # Avoid exposing internal credentials or stack traces.
+            yield (
+                "data: "
+                + json.dumps({
+                    "type": "error",
+                    "message": "The assistant encountered an error."
+                })
+                + "\n\n"
+            )
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        }
+    )

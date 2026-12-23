@@ -4,3 +4,17 @@ __pycache__/
 .env
 .pytest_cache/
 *.db
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+
+# Local editor settings
+.vscode/
