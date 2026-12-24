@@ -12,9 +12,18 @@ import {
 
 import {
   ArrowUp,
+  ArrowLeft,
   Check,
   ChefHat,
   CircleHelp,
+  CalendarDays,
+  ChevronRight,
+  Search,
+  Star,
+  SlidersHorizontal,
+  RefreshCw,
+  PackageCheck,
+  Clock3,
   Leaf,
   LoaderCircle,
   MapPin,
@@ -52,6 +61,77 @@ type Preview = {
   estimated_eta_minutes: number;
   requires_additional_confirmation: boolean;
 };
+
+type HistoryFilter = 'all' | 'active' | 'delivered' | 'cancelled';
+
+type Restaurant = {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  rating: number;
+  price_band: string;
+  estimated_eta_minutes: number;
+  matching_dish_count: number;
+  description: string;
+};
+
+type Dish = {
+  id: string;
+  name: string;
+  veg_type: string;
+  jain_friendly: boolean;
+  spice_level: string;
+  allergens: string[];
+  price: number;
+  prep_minutes: number;
+  rating: number;
+  eligible: boolean;
+  restriction: string | null;
+};
+
+type ChatRestaurantCard = Restaurant & { previewDishes: Array<{ id: string; name: string; price: number }> };
+
+type RestaurantMenu = {
+  restaurant: {
+    id: string;
+    name: string;
+    city: string;
+    cuisine: string;
+    rating: number;
+    is_open: boolean;
+  };
+  dishes: Dish[];
+};
+
+type HistoryOrder = {
+  order_id: string;
+  status: string;
+  total: number;
+  restaurant_id: string;
+  restaurant_name?: string;
+  created_at: string;
+  items: Array<{
+    dish_id: string;
+    name: string;
+    quantity: number;
+    unit_price: number;
+  }>;
+};
+
+type HistoryResponse = {
+  orders: HistoryOrder[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+type OrderStatusDetail = {
+  status: string;
+  changed_at: string;
+};
+type TrackedOrder = HistoryOrder & { history: OrderStatusDetail[] };
+
 
 type OrderResponse = {
   id?: string;
@@ -134,6 +214,35 @@ export default function Home() {
 
   const [cart, setCart] = useState<Cart | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [activeView, setActiveView] = useState<'chat' | 'history' | 'discover'>('chat');
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [restaurantsLoading, setRestaurantsLoading] = useState(false);
+  const [restaurantsError, setRestaurantsError] = useState('');
+  const [restaurantSearch, setRestaurantSearch] = useState('');
+  const [cuisineFilter, setCuisineFilter] = useState('all');
+  const [vegOnly, setVegOnly] = useState(false);
+  const [minimumRating, setMinimumRating] = useState('0');
+  const [selectedRestaurant, setSelectedRestaurant] = useState<RestaurantMenu | null>(null);
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [menuError, setMenuError] = useState('');
+  const [dishSearch, setDishSearch] = useState('');
+  const [dishCategory, setDishCategory] = useState('All');
+  const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
+  const [chatRestaurantCards, setChatRestaurantCards] = useState<Record<string, ChatRestaurantCard[]>>({});
+  const [addingDishId, setAddingDishId] = useState('');
+  const [updatingDishId, setUpdatingDishId] = useState('');
+  const [historyOrders, setHistoryOrders] = useState<HistoryOrder[]>([]);
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('all');
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [historyTotal, setHistoryTotal] = useState(0);
+  const [trackingOrderId, setTrackingOrderId] = useState<string | null>(null);
+  const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [trackingError, setTrackingError] = useState('');
+  const [cancellingOrder, setCancellingOrder] = useState(false);
 
   const [preview, setPreview] = useState<Preview | null>(null);
   const [order, setOrder] = useState<OrderResponse | null>(null);
@@ -201,7 +310,7 @@ export default function Home() {
     bottomRef.current?.scrollIntoView({
       behavior: 'smooth',
     });
-  }, [messages, activeTool]);
+  }, [messages, activeTool, chatRestaurantCards]);
 
   useEffect(() => {
     const checkApi = () => {
@@ -213,6 +322,249 @@ export default function Home() {
     window.addEventListener('focus', checkApi);
     return () => window.removeEventListener('focus', checkApi);
   }, []);
+
+  const loadOrderHistory = useCallback(async (
+    auth: string,
+    filter: HistoryFilter,
+    search: string,
+  ) => {
+    setHistoryLoading(true);
+    setHistoryError('');
+    try {
+      const params = new URLSearchParams({ status: filter, search, limit: '100', offset: '0' });
+      const data = await api<HistoryResponse>(`/api/orders?${params.toString()}`, auth);
+      setHistoryOrders(data.orders || []);
+      setHistoryTotal(data.total || 0);
+    } catch (err) {
+      setHistoryError(err instanceof Error ? err.message : 'Could not load your orders.');
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeView === 'history' && token) {
+      void loadOrderHistory(token, historyFilter, historySearch);
+    }
+  }, [activeView, token, historyFilter, historySearch, loadOrderHistory]);
+
+  function openOrderHistory() {
+    setActiveView('history');
+    setExpandedOrderId(null);
+  }
+
+  const loadTrackedOrder = useCallback(async (auth: string, orderId: string, quiet = false) => {
+    if (!quiet) setTrackingLoading(true);
+    setTrackingError('');
+    try {
+      const data = await api<TrackedOrder>(`/api/orders/${encodeURIComponent(orderId)}`, auth);
+      setTrackedOrder(data);
+      setHistoryOrders((previous) => previous.map((item) => item.order_id === orderId ? { ...item, status: data.status } : item));
+    } catch (err) {
+      setTrackingError(err instanceof Error ? err.message : 'Could not refresh order tracking.');
+    } finally {
+      if (!quiet) setTrackingLoading(false);
+    }
+  }, []);
+
+  function openTracking(orderId: string) {
+    setTrackingOrderId(orderId);
+    void loadTrackedOrder(token, orderId);
+  }
+
+  useEffect(() => {
+    if (!trackingOrderId || !token || activeView !== 'history') return;
+    const timer = window.setInterval(() => {
+      void loadTrackedOrder(token, trackingOrderId, true);
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [trackingOrderId, token, activeView, loadTrackedOrder]);
+
+  async function cancelTrackedOrder() {
+    if (!trackingOrderId || !token || cancellingOrder) return;
+    const confirmed = window.confirm('Cancel this order? This action cannot be undone.');
+    if (!confirmed) return;
+    setCancellingOrder(true);
+    setTrackingError('');
+    try {
+      const data = await api<TrackedOrder>(`/api/orders/${encodeURIComponent(trackingOrderId)}/cancel`, token, { method: 'POST' });
+      setTrackedOrder(data);
+      setHistoryOrders((previous) => previous.map((item) => item.order_id === trackingOrderId ? { ...item, status: data.status } : item));
+    } catch (err) {
+      setTrackingError(err instanceof Error ? err.message : 'Could not cancel this order.');
+    } finally {
+      setCancellingOrder(false);
+    }
+  }
+
+  function formatOrderDate(value: string) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Date unavailable';
+    return date.toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  }
+
+  function orderStatusLabel(status: string) {
+    return status.replaceAll('_', ' ').toLowerCase().replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  }
+
+  const loadRestaurants = useCallback(async (auth: string) => {
+    setRestaurantsLoading(true);
+    setRestaurantsError('');
+    try {
+      const params = new URLSearchParams({
+        city: profile.city,
+        min_rating: minimumRating,
+        limit: '100',
+      });
+      if (cuisineFilter !== 'all') params.set('cuisine', cuisineFilter);
+      if (vegOnly || profile.diet === 'veg' || profile.diet === 'jain') params.set('veg', 'true');
+      const data = await api<{ count: number; restaurants: Restaurant[] }>(
+        `/api/restaurants?${params.toString()}`,
+        auth,
+      );
+      setRestaurants(data.restaurants || []);
+    } catch (err) {
+      setRestaurantsError(err instanceof Error ? err.message : 'Could not load restaurants.');
+    } finally {
+      setRestaurantsLoading(false);
+    }
+  }, [profile.city, profile.diet, cuisineFilter, minimumRating]);
+
+  useEffect(() => {
+    if (activeView === 'discover' && token) void loadRestaurants(token);
+  }, [activeView, token, loadRestaurants]);
+
+  async function openRestaurant(restaurant: Restaurant) {
+    if (!token) return;
+    setSelectedRestaurant(null);
+    setDishSearch('');
+    setDishCategory('All');
+    setSelectedDish(null);
+    setMenuLoading(true);
+    setMenuError('');
+    try {
+      const data = await api<RestaurantMenu>(
+        `/api/restaurants/${encodeURIComponent(restaurant.id)}/menu`,
+        token,
+      );
+      setSelectedRestaurant(data);
+    } catch (err) {
+      setMenuError(err instanceof Error ? err.message : 'Could not load this menu.');
+    } finally {
+      setMenuLoading(false);
+    }
+  }
+
+  async function addDishToCart(dish: Dish) {
+    if (!token || !dish.eligible || addingDishId) return;
+    setAddingDishId(dish.id);
+    setMenuError('');
+    try {
+      await api<Cart>('/api/cart/items', token, {
+        method: 'POST',
+        body: JSON.stringify({ dish_id: dish.id, quantity: 1 }),
+      });
+      await refreshCart(token);
+      setCartOpen(true);
+    } catch (err) {
+      setMenuError(err instanceof Error ? err.message : 'Could not add this dish to your cart.');
+    } finally {
+      setAddingDishId('');
+    }
+  }
+
+  const visibleRestaurants = restaurants.filter((restaurant) => {
+    const term = restaurantSearch.trim().toLowerCase();
+    return !term || restaurant.name.toLowerCase().includes(term) || restaurant.cuisine.toLowerCase().includes(term);
+  });
+
+  const categories = ['All', 'Recommended', 'Starters', 'Main Course', 'Rice', 'Desserts'];
+  function categoryForDish(dish: Dish): string {
+    const name = dish.name.toLowerCase();
+    if (/dessert|gulab|rasmalai|kheer|ice cream|halwa|cake|brownie|payasam|sweet/.test(name)) return 'Desserts';
+    if (/rice|biryani|pulao|fried rice|jeera rice|lemon rice|curd rice/.test(name)) return 'Rice';
+    if (/starter|tikka|kebab|65|manchurian|spring roll|pakora|soup|fries|cutlet|chilli paneer/.test(name)) return 'Starters';
+    if (/paneer|dal|chicken|mutton|roti|naan|paratha|thali|masala dosa|uttapam|curry|kofta|chole|rajma/.test(name)) return 'Main Course';
+    return 'Main Course';
+  }
+  function dishImage(name: string): string {
+    const n = name.toLowerCase();
+    if (/masala dosa|mysore dosa|dosa/.test(n)) return 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=85';
+    if (/idli|vada|uttapam/.test(n)) return 'https://images.unsplash.com/photo-1589301760014-d929f3979dcc?auto=format&fit=crop&w=900&q=85';
+    if (/biryani/.test(n)) return 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=900&q=85';
+    if (/pulao|jeera rice|fried rice|lemon rice|curd rice/.test(n)) return 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=85';
+    if (/paneer butter|shahi paneer|kadai paneer|palak paneer/.test(n)) return 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=85';
+    if (/butter chicken|chicken tikka|chicken curry|chettinad chicken|rogan josh|mutton/.test(n)) return 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=85';
+    if (/dal makhani|dal tadka|chole|rajma|curry|kofta/.test(n)) return 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=85';
+    if (/naan|roti|paratha|kulcha/.test(n)) return 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85';
+    if (/noodle|manchurian|spring roll|chilli/.test(n)) return 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=85';
+    if (/dessert|gulab|rasmalai|kheer|halwa|cake|brownie|sweet|payasam/.test(n)) return 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=85';
+    return 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85';
+  }
+
+  // Approximate nutrition guidance only; actual calories vary by portion and recipe.
+  function estimatedCalories(dish: Dish): number {
+    const n = dish.name.toLowerCase();
+    if (/biryani/.test(n)) return 550;
+    if (/butter chicken|paneer butter|shahi paneer|rogan josh/.test(n)) return 480;
+    if (/masala dosa|mysore dosa/.test(n)) return 390;
+    if (/plain dosa|idli|vada|uttapam/.test(n)) return 300;
+    if (/dal makhani|chole|rajma/.test(n)) return 360;
+    if (/jeera rice|fried rice|pulao/.test(n)) return 330;
+    if (/naan|paratha|kulcha/.test(n)) return 280;
+    if (/salad|healthy bowl/.test(n)) return 260;
+    if (/gulab|rasmalai|kheer|halwa|cake|brownie|payasam/.test(n)) return 320;
+    if (/chicken|mutton|fish|prawn/.test(n)) return 420;
+    return 350;
+  }
+  function restaurantImage(restaurant: Restaurant): string {
+    const label = `${restaurant.name} ${restaurant.cuisine}`.toLowerCase();
+    if (/biryani/.test(label)) return 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=1200&q=85';
+    if (/south|dosa|idli|udupi/.test(label)) return 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=1200&q=85';
+    if (/chinese|asian|noodle/.test(label)) return 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1200&q=85';
+    if (/dessert|sweet|bakery|cafe/.test(label)) return 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=85';
+    if (/continental|pizza|italian/.test(label)) return 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=85';
+    if (/north|punjabi|mughlai/.test(label)) return 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1200&q=85';
+    return 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85';
+  }
+  const visibleDishes = (selectedRestaurant?.dishes || []).filter((dish) => {
+    const matchesSearch = dish.name.toLowerCase().includes(dishSearch.trim().toLowerCase());
+    const category = categoryForDish(dish);
+    const matchesCategory = dishCategory === 'All' || (dishCategory === 'Recommended' ? dish.rating >= 4.5 : category === dishCategory);
+    return matchesSearch && matchesCategory;
+  });
+  const cartQuantity = (dishId: string) => cart?.items.find((item) => item.dish_id === dishId)?.quantity || 0;
+
+  async function changeDishQuantity(dish: Dish, delta: number) {
+    if (!token || updatingDishId) return;
+    const current = cartQuantity(dish.id);
+    if (current + delta < 0) return;
+    setUpdatingDishId(dish.id);
+    setMenuError('');
+    try {
+      if (delta > 0) {
+        await api<Cart>('/api/cart/items', token, { method: 'POST', body: JSON.stringify({ dish_id: dish.id, quantity: 1 }) });
+      } else if (current === 1) {
+        await api<Cart>(`/api/cart/items/${encodeURIComponent(dish.id)}`, token, { method: 'DELETE' });
+      } else {
+        await api<Cart>(`/api/cart/items/${encodeURIComponent(dish.id)}`, token, { method: 'DELETE' });
+        await api<Cart>('/api/cart/items', token, { method: 'POST', body: JSON.stringify({ dish_id: dish.id, quantity: current - 1 }) });
+      }
+      await refreshCart(token);
+    } catch (err) {
+      setMenuError(err instanceof Error ? err.message : 'Could not update the cart.');
+      await refreshCart(token);
+    } finally {
+      setUpdatingDishId('');
+    }
+  }
+
 
   async function createSession(e: FormEvent) {
     e.preventDefault();
@@ -320,9 +672,14 @@ export default function Home() {
         },
       );
 
+      let assistantResponseText = '';
+      let restaurantSearchUsed = false;
+      let menuLookupUsed = false;
       await readSSE(response, (event) => {
         if (event.type === 'tool_start') {
           const name = String(event.tool || 'tool');
+          if (name === 'search_restaurants') restaurantSearchUsed = true;
+          if (name === 'get_menu') menuLookupUsed = true;
 
           setActiveTool(toolLabels[name] || name);
 
@@ -343,6 +700,7 @@ export default function Home() {
         }
 
         if (event.type === 'token') {
+          assistantResponseText += String(event.content || '');
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantId
@@ -374,6 +732,53 @@ export default function Home() {
       });
 
       await refreshCart(token);
+      // Render restaurant cards for both restaurant searches and direct menu lookups.
+      // A direct dish/menu request can mention a restaurant without calling search_restaurants.
+      if (restaurantSearchUsed || menuLookupUsed || /restaurants serving|restaurants matching|here are the restaurants|menu for|menu at|available at/i.test(assistantResponseText)) {
+        try {
+          const found = await api<{ restaurants?: Restaurant[] } | Restaurant[]>(
+            `/api/restaurants?city=${encodeURIComponent(profile.city)}&limit=100`,
+            token,
+          );
+          const restaurantList = Array.isArray(found) ? found : (found.restaurants || []);
+          const responseText = assistantResponseText.toLowerCase();
+          const exactMatches = restaurantList.filter((restaurant) =>
+            responseText.includes(restaurant.name.toLowerCase()),
+          );
+          // Menu tools sometimes return the restaurant name in a separate tool result,
+          // not in the assistant's final text. In that case still show useful restaurant
+          // cards rather than silently rendering none.
+          const selected = exactMatches.length
+            ? exactMatches.slice(0, 4)
+            : (menuLookupUsed ? restaurantList.slice(0, 4) : []);
+          if (selected.length) {
+            const cards = await Promise.all(selected.map(async (restaurant): Promise<ChatRestaurantCard> => {
+              try {
+                const menu = await api<RestaurantMenu>(
+                  `/api/restaurants/${encodeURIComponent(restaurant.id)}/menu`,
+                  token,
+                );
+                const mentionedDishes = menu.dishes
+                  .filter((dish) => responseText.includes(dish.name.toLowerCase()))
+                  .slice(0, 4)
+                  .map((dish) => ({ id: dish.id, name: dish.name, price: dish.price }));
+                const fallbackDishes = menu.dishes.slice(0, 3).map((dish) => ({
+                  id: dish.id, name: dish.name, price: dish.price,
+                }));
+                return {
+                  ...restaurant,
+                  previewDishes: mentionedDishes.length ? mentionedDishes : fallbackDishes,
+                };
+              } catch {
+                return { ...restaurant, previewDishes: [] };
+              }
+            }));
+            setChatRestaurantCards((previous) => ({ ...previous, [assistantId]: cards }));
+          }
+        } catch (cardError) {
+          console.error('Could not build restaurant cards:', cardError);
+        }
+      }
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
@@ -602,10 +1007,21 @@ export default function Home() {
 
         <div className="side-label">YOUR SPACE</div>
 
-        <button className="side-link active">
+        <button className={`side-link ${activeView === 'chat' ? 'active' : ''}`} onClick={() => setActiveView('chat')}>
           <Sparkles size={17} />
           Genie chat
-          <span className="live-dot" />
+          {activeView === 'chat' && <span className="live-dot" />}
+        </button>
+
+        <button className={`side-link ${activeView === 'discover' ? 'active' : ''}`} onClick={() => { setActiveView('discover'); setSelectedRestaurant(null); }}>
+          <Search size={17} />
+          Discover food
+          {activeView === 'discover' && <span className="live-dot" />}
+        </button>
+
+        <button className={`side-link ${activeView === 'history' ? 'active' : ''}`} onClick={openOrderHistory}>
+          <CalendarDays size={17} />
+          Order history
         </button>
 
         <button
@@ -706,11 +1122,11 @@ export default function Home() {
 
             <div>
               <h1>
-                Meet <em>Genie</em>
+                {activeView === 'history' ? <>Your <em>orders</em></> : activeView === 'discover' ? <>Discover <em>food</em></> : <>Meet <em>Genie</em></>}
               </h1>
 
               <p>
-                Your personal AI food companion
+                {activeView === 'history' ? 'Every craving, all in one place' : activeView === 'discover' ? 'Find a restaurant and explore its menu' : 'Your personal AI food companion'}
               </p>
             </div>
 
@@ -720,6 +1136,280 @@ export default function Home() {
             </div>
           </div>
 
+          {activeView === 'history' && (
+            <section className="order-history-page" aria-label="Order history">
+              <div className="history-intro">
+                <div>
+                  <span className="history-kicker"><PackageCheck size={13} /> YOUR FOOD JOURNEY</span>
+                  <h2>Order history</h2>
+                  <p>Review past meals and keep an eye on orders in progress.</p>
+                </div>
+                <button
+                  type="button"
+                  className="history-refresh"
+                  onClick={() => void loadOrderHistory(token, historyFilter, historySearch)}
+                  disabled={historyLoading || !token}
+                >
+                  <RefreshCw size={14} className={historyLoading ? 'spin' : ''} />
+                  Refresh
+                </button>
+              </div>
+
+              <div className="history-summary">
+                <div><span>Total orders</span><strong>{historyTotal}</strong></div>
+                <div><span>Showing</span><strong>{historyOrders.length}</strong></div>
+                <div><span>Account</span><strong>My orders</strong></div>
+              </div>
+
+              <div className="history-toolbar">
+                <div className="history-search">
+                  <Search size={16} />
+                  <input
+                    value={historySearch}
+                    onChange={(event) => setHistorySearch(event.target.value)}
+                    placeholder="Search restaurant, dish or order ID"
+                    aria-label="Search orders"
+                  />
+                  {historySearch && (
+                    <button type="button" onClick={() => setHistorySearch('')} aria-label="Clear search"><X size={14} /></button>
+                  )}
+                </div>
+                <div className="history-filters" aria-label="Filter orders">
+                  {(['all', 'active', 'delivered', 'cancelled'] as HistoryFilter[]).map((filter) => (
+                    <button
+                      type="button"
+                      key={filter}
+                      className={historyFilter === filter ? 'selected' : ''}
+                      onClick={() => setHistoryFilter(filter)}
+                    >
+                      {filter === 'all' ? 'All orders' : orderStatusLabel(filter)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {historyError && <div className="history-error">{historyError}</div>}
+
+              {historyLoading ? (
+                <div className="history-state"><span className="history-loader" />Loading your orders...</div>
+              ) : historyOrders.length === 0 ? (
+                <div className="history-empty">
+                  <div className="history-empty-icon"><ShoppingBag size={25} /></div>
+                  <h3>{historySearch || historyFilter !== 'all' ? 'No matching orders' : 'Your story starts with a good meal'}</h3>
+                  <p>{historySearch || historyFilter !== 'all' ? 'Try another search or switch the filter to see more orders.' : 'Once you place an order with Genie, it will appear here.'}</p>
+                  <button type="button" onClick={() => setActiveView('chat')}>Explore with Genie <ChevronRight size={14} /></button>
+                </div>
+              ) : (
+                <div className="history-order-list">
+                  {historyOrders.map((historyOrder) => {
+                    const expanded = expandedOrderId === historyOrder.order_id;
+                    const active = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY'].includes(historyOrder.status.toUpperCase());
+                    return (
+                      <article className={`history-order-card ${expanded ? 'expanded' : ''}`} key={historyOrder.order_id}>
+                        <div className="history-card-main">
+                          <div className="history-restaurant-icon"><ChefHat size={18} /></div>
+                          <div className="history-card-info">
+                            <h3>{historyOrder.restaurant_name || historyOrder.restaurant_id || 'Restaurant'}</h3>
+                            <p>{formatOrderDate(historyOrder.created_at)}</p>
+                            <span>{historyOrder.items.length} {historyOrder.items.length === 1 ? 'item' : 'items'} · {historyOrder.items.slice(0, 2).map((item) => item.name).join(', ')}{historyOrder.items.length > 2 ? ` +${historyOrder.items.length - 2} more` : ''}</span>
+                          </div>
+                          <div className="history-card-total">
+                            <strong>{formatted(historyOrder.total)}</strong>
+                            <span className={`history-status ${historyOrder.status.toLowerCase()}`}>{orderStatusLabel(historyOrder.status)}</span>
+                          </div>
+                        </div>
+                        {expanded && (
+                          <div className="history-order-details">
+                            <div className="history-detail-heading">
+                              <span>ORDER DETAILS</span>
+                              <b>#{historyOrder.order_id}</b>
+                            </div>
+                            {historyOrder.items.map((item) => (
+                              <div className="history-detail-item" key={`${historyOrder.order_id}-${item.dish_id}`}>
+                                <span>{item.quantity} × {item.name}</span>
+                                <strong>{formatted(item.unit_price * item.quantity)}</strong>
+                              </div>
+                            ))}
+                            <div className="history-detail-total"><span>Order total</span><strong>{formatted(historyOrder.total)}</strong></div>
+                            {active && (
+                              <button
+                                type="button"
+                                className="history-track-button"
+                                onClick={() => openTracking(historyOrder.order_id)}
+                              >
+                                <MapPin size={14} /> {trackingOrderId === historyOrder.order_id ? 'Refresh tracking' : 'Track this order'}
+                              </button>
+                            )}
+                            {trackingOrderId === historyOrder.order_id && (
+                              <div className="tracking-panel">
+                                <div className="tracking-panel-head">
+                                  <div><span className="history-kicker"><MapPin size={12} /> ORDER TRACKING</span><strong>{trackedOrder?.status ? orderStatusLabel(trackedOrder.status) : 'Loading status...'}</strong></div>
+                                  <button type="button" onClick={() => void loadTrackedOrder(token, historyOrder.order_id)} disabled={trackingLoading} aria-label="Refresh tracking"><RefreshCw size={14} className={trackingLoading ? 'spin' : ''} /></button>
+                                </div>
+                                {trackingError && <div className="history-error">{trackingError}</div>}
+                                <div className="tracking-timeline">
+                                  {orderStages.map((stage, index) => {
+                                    const current = orderStages.indexOf((trackedOrder?.status || historyOrder.status).toUpperCase());
+                                    const done = current >= index;
+                                    const event = trackedOrder?.history?.find((entry) => entry.status === stage);
+                                    return <div className={`tracking-step ${done ? 'done' : ''} ${current === index ? 'current' : ''}`} key={stage}>
+                                      <span className="tracking-step-dot">{done ? <Check size={11} /> : index + 1}</span>
+                                      <div><b>{orderStatusLabel(stage)}</b><small>{event ? formatOrderDate(event.changed_at) : (done ? 'Completed' : 'Waiting')}</small></div>
+                                    </div>;
+                                  })}
+                                  {(trackedOrder?.status || historyOrder.status).toUpperCase() === 'CANCELLED' && <div className="tracking-cancelled">Order cancelled</div>}
+                                </div>
+                                <p className="tracking-disclaimer">Status updates are simulated in this demo; GPS delivery location is not available.</p>
+                                {['PLACED', 'ACCEPTED'].includes((trackedOrder?.status || historyOrder.status).toUpperCase()) && (
+                                  <button type="button" className="history-cancel-button" onClick={() => void cancelTrackedOrder()} disabled={cancellingOrder}>
+                                    {cancellingOrder ? 'Cancelling...' : 'Cancel order'}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          className="history-card-toggle"
+                          onClick={() => setExpandedOrderId(expanded ? null : historyOrder.order_id)}
+                          aria-expanded={expanded}
+                        >
+                          {expanded ? 'Hide details' : 'View details'}
+                          <ChevronRight size={14} />
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {activeView === 'discover' && (
+            <section className="restaurant-discovery" aria-label="Restaurant discovery">
+              {selectedRestaurant ? (
+                <>
+                  <button type="button" className="discovery-back" onClick={() => { setSelectedRestaurant(null); setMenuError(''); }}>
+                    <ArrowLeft size={15} /> Back to restaurants
+                  </button>
+                  <div className="discovery-intro">
+                    <span className="history-kicker"><ChefHat size={13} /> RESTAURANT MENU</span>
+                    <h2>{selectedRestaurant.restaurant.name}</h2>
+                    <p>{selectedRestaurant.restaurant.cuisine} · {selectedRestaurant.restaurant.city}</p>
+                    <div className="restaurant-meta">
+                      <span><Star size={13} /> {selectedRestaurant.restaurant.rating.toFixed(1)}</span>
+                      <span>{selectedRestaurant.dishes.length} menu items</span>
+                      <span className={selectedRestaurant.restaurant.is_open ? 'open-label' : 'closed-label'}>
+                        {selectedRestaurant.restaurant.is_open ? 'Open now' : 'Currently closed'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="discovery-search">
+                    <Search size={16} />
+                    <input value={dishSearch} onChange={(event) => setDishSearch(event.target.value)} placeholder="Search dishes in this menu..." aria-label="Search dishes" />
+                  </div>
+                  <div className="dish-category-tabs" aria-label="Menu categories">
+                    {categories.map((category) => <button key={category} type="button" className={dishCategory === category ? 'active' : ''} onClick={() => setDishCategory(category)}>{category}</button>)}
+                  </div>
+                  {menuError && <div className="history-error">{menuError}</div>}
+                  {menuLoading ? (
+                    <div className="history-state"><span className="history-loader" />Loading menu...</div>
+                  ) : visibleDishes.length === 0 ? (
+                    <div className="history-empty"><h3>No dishes found</h3><p>Try another search term.</p></div>
+                  ) : (
+                    <div className="dish-grid">
+                      {visibleDishes.map((dish) => (
+                        <article className={`dish-card ${!dish.eligible ? 'dish-unavailable' : ''}`} key={dish.id}>
+                          <button type="button" className="dish-image-button" onClick={() => setSelectedDish(dish)} aria-label={`View ${dish.name} details`}>
+                            <img className="dish-photo" src={dishImage(dish.name)} alt={dish.name} loading="lazy" />
+                            <span className={`food-mark ${dish.veg_type.toLowerCase() === 'veg' ? 'veg' : 'nonveg'}`} aria-label={dish.veg_type}><span /></span>
+                            <span className="dish-photo-hint">View details</span>
+                          </button>
+                          <div className="dish-card-content">
+                            <div className="dish-card-top"><span className="dish-category-label">{dish.jain_friendly ? 'Jain friendly' : categoryForDish(dish)}</span><span className="dish-rating"><Star size={12} /> {dish.rating.toFixed(1)}</span></div>
+                            <button type="button" className="dish-name-button" onClick={() => setSelectedDish(dish)}><h3>{dish.name}</h3></button>
+                            <p>{dish.spice_level ? `${dish.spice_level} spice` : 'Made fresh'} · {dish.prep_minutes} min prep · ~{estimatedCalories(dish)} kcal</p>
+                            {dish.allergens?.length > 0 && <small className="dish-allergens">Contains: {dish.allergens.join(', ')}</small>}
+                            {!dish.eligible && <small className="dish-restriction">{dish.restriction || 'Not available for your food profile'}</small>}
+                            <div className="dish-card-bottom">
+                              <strong>{formatted(dish.price)}</strong>
+                              {cartQuantity(dish.id) > 0 ? <div className="dish-quantity"><button type="button" aria-label={`Decrease ${dish.name} quantity`} disabled={updatingDishId === dish.id} onClick={() => void changeDishQuantity(dish, -1)}><Minus size={13}/></button><b>{cartQuantity(dish.id)}</b><button type="button" aria-label={`Increase ${dish.name} quantity`} disabled={updatingDishId === dish.id} onClick={() => void changeDishQuantity(dish, 1)}><Plus size={13}/></button></div> : <button type="button" disabled={!dish.eligible || addingDishId === dish.id} onClick={() => void addDishToCart(dish)}>{addingDishId === dish.id ? <LoaderCircle size={14} className="spin" /> : <Plus size={14} />}{dish.eligible ? 'Add' : 'Unavailable'}</button>}
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="discovery-intro">
+                    <span className="history-kicker"><Sparkles size={13} /> CURATED FOR YOUR CRAVINGS</span>
+                    <h2>Find your next favourite.</h2>
+                    <p>Restaurants in {profile.city}, matched to your food preferences.</p>
+                  </div>
+                  <div className="discovery-controls">
+                    <div className="discovery-search">
+                      <Search size={16} />
+                      <input value={restaurantSearch} onChange={(event) => setRestaurantSearch(event.target.value)} placeholder="Search restaurants or cuisines..." aria-label="Search restaurants" />
+                    </div>
+                    <div className="discovery-filter-row">
+                      <label><SlidersHorizontal size={14} /> Cuisine
+                        <select value={cuisineFilter} onChange={(event) => setCuisineFilter(event.target.value)}>
+                          <option value="all">All cuisines</option>
+                          <option value="south">South Indian</option>
+                          <option value="north">North Indian</option>
+                          <option value="chinese">Chinese</option>
+                          <option value="continental">Continental</option>
+                          <option value="biryani">Biryani</option>
+                        </select>
+                      </label>
+                      <label>Rating
+                        <select value={minimumRating} onChange={(event) => setMinimumRating(event.target.value)}>
+                          <option value="0">Any rating</option>
+                          <option value="3.5">3.5+</option>
+                          <option value="4">4.0+</option>
+                          <option value="4.5">4.5+</option>
+                        </select>
+                      </label>
+                      <label className="veg-filter"><input type="checkbox" checked={vegOnly} onChange={(event) => setVegOnly(event.target.checked)} /> Vegetarian only</label>
+                    </div>
+                  </div>
+                  {restaurantsError && <div className="history-error">{restaurantsError}</div>}
+                  {menuError && <div className="history-error">{menuError}</div>}
+                  {menuLoading && <div className="history-state"><span className="history-loader" />Opening restaurant menu...</div>}
+                  {restaurantsLoading ? (
+                    <div className="history-state"><span className="history-loader" />Finding restaurants for you...</div>
+                  ) : visibleRestaurants.length === 0 ? (
+                    <div className="history-empty"><h3>No restaurants found</h3><p>Try changing your search or filters.</p></div>
+                  ) : (
+                    <>
+                      <div className="discovery-results-head"><b>{visibleRestaurants.length} restaurants</b><span>Sorted by estimated delivery time</span></div>
+                      <div className="restaurant-grid">
+                        {visibleRestaurants.map((restaurant) => (
+                          <button type="button" className="restaurant-card" key={restaurant.id} onClick={() => void openRestaurant(restaurant)}>
+                            <div className="restaurant-card-art">
+                              <img src={restaurantImage(restaurant)} alt={`${restaurant.cuisine} food`} loading="lazy" />
+                              <span><ChefHat size={12} /> {restaurant.cuisine}</span>
+                            </div>
+                            <div className="restaurant-card-body">
+                              <div className="restaurant-card-title"><h3>{restaurant.name}</h3><span><Star size={12} /> {restaurant.rating.toFixed(1)}</span></div>
+                              <p>{restaurant.description || restaurant.cuisine}</p>
+                              <div className="restaurant-card-foot"><span><Clock3 size={12} /> {restaurant.estimated_eta_minutes} min</span><span>{restaurant.matching_dish_count} dishes</span><span>{restaurant.price_band}</span></div>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+
+          {activeView === 'chat' && (
+          <>
           {order?.id && (
             <section className="order-status-card" aria-label="Latest order status">
               <div className="order-status-top">
@@ -846,6 +1536,31 @@ export default function Home() {
                     )}
                   </div>
                 </div>
+                {message.role === 'assistant' && chatRestaurantCards[message.id]?.length > 0 && (
+                  <div className="chat-restaurant-cards">
+                    {chatRestaurantCards[message.id].map((restaurant) => (
+                      <article className="chat-restaurant-card" key={restaurant.id}>
+                        <div
+                          className="chat-restaurant-card-background"
+                          style={{ backgroundImage: `url("${restaurantImage(restaurant)}")` }}
+                          role="img"
+                          aria-label={`${restaurant.cuisine} food at ${restaurant.name}`}
+                        />
+                        <div className="chat-restaurant-card-content">
+                          <div className="chat-restaurant-card-heading">
+                            <h3>{restaurant.name}</h3>
+                            <button type="button" className="chat-restaurant-card-action" onClick={() => { setActiveView('discover'); void openRestaurant(restaurant); }}>View menu <ChevronRight size={13}/></button>
+                          </div>
+                          <div className="chat-restaurant-card-meta"><span>{restaurant.cuisine}</span><span><Star size={11}/> {restaurant.rating.toFixed(1)}</span><span><Clock3 size={11}/> {restaurant.estimated_eta_minutes} min</span></div>
+                          <div className="chat-restaurant-dish-list">
+                            <b>Matching dishes</b>
+                            {restaurant.previewDishes.length ? restaurant.previewDishes.map((dish) => <div className="chat-restaurant-dish" key={dish.id}><img className="chat-restaurant-dish-thumb" src={dishImage(dish.name)} alt={dish.name} loading="lazy"/><span className="chat-restaurant-dish-name">{dish.name}</span><strong>₹{Math.round(dish.price).toLocaleString('en-IN')}</strong></div>) : <span>Explore the full menu</span>}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
 
@@ -944,8 +1659,28 @@ export default function Home() {
               customise and order your next meal.
             </div>
           </div>
+          </>
+          )}
         </div>
       </section>
+
+      {selectedDish && selectedRestaurant && (
+        <div className="dish-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedDish(null); }}>
+          <section className="dish-modal" role="dialog" aria-modal="true" aria-label={`${selectedDish.name} details`}>
+            <button type="button" className="dish-modal-close" onClick={() => setSelectedDish(null)} aria-label="Close dish details"><X size={18}/></button>
+            <img src={dishImage(selectedDish.name)} alt={selectedDish.name} className="dish-modal-photo" />
+            <div className="dish-modal-content">
+              <span className="dish-category-label">{categoryForDish(selectedDish)}</span>
+              <h2>{selectedDish.name}</h2>
+              <div className="dish-modal-meta"><span><Star size={13}/> {selectedDish.rating.toFixed(1)}</span><span><Clock3 size={13}/> {selectedDish.prep_minutes} min</span><span>~{estimatedCalories(selectedDish)} kcal*</span></div>
+              <p className="dish-modal-note">Estimated calories per serving. Actual nutrition depends on portion size and preparation.</p>
+              <div className="dish-modal-facts"><span>{selectedDish.veg_type === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}</span><span>{selectedDish.jain_friendly ? 'Jain friendly' : 'Standard preparation'}</span><span>{selectedDish.spice_level} spice</span></div>
+              {selectedDish.allergens?.length > 0 && <p><b>Contains:</b> {selectedDish.allergens.join(', ')}</p>}
+              <div className="dish-modal-bottom"><strong>{formatted(selectedDish.price)}</strong><button type="button" disabled={!selectedDish.eligible || addingDishId === selectedDish.id} onClick={() => void addDishToCart(selectedDish)}>{addingDishId === selectedDish.id ? 'Adding…' : 'Add to cart'}</button></div>
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* Cart drawer */}
 

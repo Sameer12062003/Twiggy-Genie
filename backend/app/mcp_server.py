@@ -235,13 +235,14 @@ def get_menu(
 # 3. ADD TO CART
 # ---------------------------------------------------------
 
+
 @mcp.tool()
 def add_to_cart(
     ctx: Context,
     dish_id: str,
     quantity: int = 1,
 ) -> dict:
-    """Add an eligible dish to the active cart."""
+    """Add an eligible dish to the active cart within the user's budget."""
 
     user_id = uid(ctx)
 
@@ -258,7 +259,6 @@ def add_to_cart(
             raise ValueError("User not found")
 
         p = profile(db, user)
-
         dish = db.get(Dish, dish_id)
 
         if not dish:
@@ -272,9 +272,7 @@ def add_to_cart(
         is_allowed, reason = allowed(dish, p)
 
         if not is_allowed:
-            raise ValueError(
-                f"Dish violates {reason} restriction"
-            )
+            raise ValueError(f"Dish violates {reason} restriction")
 
         cart = db.query(Cart).filter_by(
             user_id=user.id,
@@ -282,9 +280,7 @@ def add_to_cart(
         ).first()
 
         if cart and cart.restaurant_id != restaurant.id:
-            raise ValueError(
-                "Active cart belongs to another restaurant"
-            )
+            raise ValueError("Active cart belongs to another restaurant")
 
         if not cart:
             cart = Cart(
@@ -300,14 +296,28 @@ def add_to_cart(
         ).first()
 
         current_quantity = item.quantity if item else 0
+        new_quantity = current_quantity + quantity
 
-        if current_quantity + quantity > 50:
+        if new_quantity > 50:
+            raise ValueError("Maximum cumulative quantity per dish is 50")
+
+        proposed_total = sum(
+            row.quantity * row.unit_price
+            for row in db.query(CartItem).filter_by(
+                cart_id=cart.id
+            ).all()
+        )
+
+        proposed_total += quantity * dish.price
+
+        if proposed_total > p.budget:
             raise ValueError(
-                "Maximum cumulative quantity per dish is 50"
+                f"Cart total ₹{proposed_total:.2f} exceeds "
+                f"your budget of ₹{p.budget:.2f}"
             )
 
         if item:
-            item.quantity += quantity
+            item.quantity = new_quantity
         else:
             db.add(
                 CartItem(
@@ -319,7 +329,6 @@ def add_to_cart(
             )
 
         db.commit()
-
         return cartdata(db, cart)
 
 
