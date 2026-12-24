@@ -3,6 +3,7 @@ import os
 
 from mcp.server.fastmcp import FastMCP, Context
 
+
 from .core import (
     SessionLocal,
     User,
@@ -23,13 +24,23 @@ from .core import (
     eta,
     now,
 )
+from mcp.server.transport_security import TransportSecuritySettings
 
 mcp = FastMCP(
     "Twiggy Genie",
     stateless_http=True,
     json_response=True,
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=[
+            "twiggy-genie-mcp-szta.onrender.com",
+            "twiggy-genie-mcp-szta.onrender.com:*",
+        ],
+        allowed_origins=[
+            "https://twiggy-genie-tau-five.vercel.app",
+        ],
+    ),
 )
-
 
 # ---------------------------------------------------------
 # AUTHENTICATION
