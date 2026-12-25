@@ -20,6 +20,34 @@ export type Cart = {
 };
 
 // ============================================
+// AUTHENTICATION TYPES
+// ============================================
+
+export type AuthProfile = {
+  diet: 'veg' | 'jain' | 'eggetarian' | 'nonveg';
+  allergens: string[];
+  city: string;
+  budget: number;
+};
+
+export type SignupPayload = AuthProfile & {
+  email: string;
+  password: string;
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+};
+
+export type LoginPayload = {
+  email: string;
+  password: string;
+};
+
+export type AuthResponse = {
+  token: string;
+};
+
+// ============================================
 // ORDER HISTORY TYPES
 // ============================================
 
@@ -102,6 +130,36 @@ export async function api<T>(
   }
 
   return data as T;
+}
+
+// ============================================
+// AUTHENTICATION API
+// ============================================
+
+export async function registerUser(
+  payload: SignupPayload,
+): Promise<AuthResponse> {
+  return api<AuthResponse>(
+    '/api/auth/signup',
+    undefined,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function loginUser(
+  payload: LoginPayload,
+): Promise<AuthResponse> {
+  return api<AuthResponse>(
+    '/api/auth/login',
+    undefined,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
 }
 
 // ============================================

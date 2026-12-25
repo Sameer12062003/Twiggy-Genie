@@ -1186,3 +1186,18 @@ body {
     padding-bottom: max(28px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Account profile controls */
+.diet-card-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+.profile-open-btn { color: #347b50; }
+.profile-open-btn:hover { background: #eaf4eb; }
+.profile-modal-backdrop { z-index: 120; overflow-y: auto; }
+.profile-modal { max-height: min(90vh, 820px); overflow-y: auto; }
+.profile-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.profile-modal-heading .modal-copy { margin-bottom: 15px; }
+.profile-modal .close-btn { flex: 0 0 auto; }
+.profile-modal .primary-btn { margin-top: 8px; }
+@media (max-width: 600px) {
+  .profile-modal-backdrop { align-items: flex-start; padding: 12px; }
+  .profile-modal { margin: auto 0; padding: 22px 18px; max-height: calc(100dvh - 24px); }
+}

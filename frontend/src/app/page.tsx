@@ -13,9 +13,11 @@ import {
 import {
   ArrowUp,
   ArrowLeft,
+  LogOut,
+  UserRound,
+  Save,
   Check,
   ChefHat,
-  CircleHelp,
   CalendarDays,
   ChevronRight,
   Search,
@@ -37,13 +39,14 @@ import {
   X,
 } from 'lucide-react';
 
-import { API_BASE, api, Cart, readSSE } from '@/lib/api';
+import { API_BASE, api, Cart, readSSE, registerUser, loginUser } from '@/lib/api';
 
 type Profile = {
   diet: 'veg' | 'jain' | 'eggetarian' | 'nonveg';
   allergens: string[];
   city: string;
   budget: number;
+  address?: string;
 };
 
 type Message = {
@@ -195,6 +198,7 @@ export default function Home() {
     allergens: [],
     city: 'Bengaluru',
     budget: 500,
+    address: '',
   });
 
   const [ready, setReady] = useState(false);
@@ -251,6 +255,14 @@ export default function Home() {
   const [error, setError] = useState('');
   const [setupOpen, setSetupOpen] = useState(false);
   const [allergenText, setAllergenText] = useState('');
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileDraft, setProfileDraft] = useState<Profile>(profile);
+  const [profileAllergenText, setProfileAllergenText] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState('');
 
   const [apiStatus, setApiStatus] = useState<
     'checking' | 'online' | 'offline'
@@ -288,6 +300,7 @@ export default function Home() {
             allergens: p.allergens || [],
             city: p.city || 'Bengaluru',
             budget: p.budget || 500,
+            address: p.address || '',
           });
 
           setReady(true);
@@ -295,9 +308,16 @@ export default function Home() {
         })
         .catch(() => {
           setToken('');
+          setReady(false);
+          try {
+            localStorage.removeItem('twiggy_token');
+          } catch {
+            // Local storage may be unavailable.
+          }
           setSetupOpen(true);
         });
     } else {
+      setAuthMode('login');
       setSetupOpen(true);
     }
 
@@ -569,53 +589,163 @@ export default function Home() {
   async function createSession(e: FormEvent) {
     e.preventDefault();
     setError('');
+    setBusy(true);
 
     try {
-      const nextProfile = {
-        ...profile,
-        allergens: allergenText
-          .split(',')
-          .map((x) => x.trim())
-          .filter(Boolean),
-      };
+      const email = authEmail.trim().toLowerCase();
+      let authToken = '';
+      let welcomeDiet = profile.diet;
 
-      const data = await api<{ token: string }>(
-        '/api/eval/token',
-        undefined,
-        {
-          method: 'POST',
-          body: JSON.stringify(nextProfile),
-        },
-      );
+      if (authMode === 'register') {
+        const nextProfile = {
+          ...profile,
+          allergens: allergenText
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean),
+        };
 
-      setProfile(nextProfile);
-      setToken(data.token);
+        const result = await registerUser({
+          ...nextProfile,
+          email,
+          password: authPassword,
+        });
+        authToken = result.token;
+        welcomeDiet = nextProfile.diet;
+        setProfile(nextProfile);
+      } else {
+        const result = await loginUser({
+          email,
+          password: authPassword,
+        });
+        authToken = result.token;
 
+        const savedProfile = await api<Profile>('/api/profile', authToken);
+        welcomeDiet = savedProfile.diet || 'veg';
+        setProfile({
+          diet: savedProfile.diet || 'veg',
+          allergens: savedProfile.allergens || [],
+          city: savedProfile.city || 'Bengaluru',
+          budget: savedProfile.budget || 500,
+          address: savedProfile.address || '',
+        });
+        setAllergenText((savedProfile.allergens || []).join(', '));
+      }
+
+      setToken(authToken);
       try {
-        localStorage.setItem('twiggy_token', data.token);
+        localStorage.setItem('twiggy_token', authToken);
       } catch {
-        // Session remains usable without local storage.
+        // The current session remains usable if local storage is unavailable.
       }
 
       setReady(true);
       setSetupOpen(false);
+      setAuthPassword('');
+      setActiveView('chat');
+      setPreview(null);
+      setOrder(null);
+      setError('');
+      threadId.current = `genie-${Date.now()}`;
 
-      await refreshCart(data.token);
-
+      await refreshCart(authToken);
       setMessages([
         {
           id: 'welcome',
           role: 'assistant',
-          content: `Welcome to Twiggy Genie! Your ${nextProfile.diet} preferences are set for ${nextProfile.city}. What would you like to eat today? 🌿`,
+          content: `Welcome to Twiggy Genie! Your ${welcomeDiet} preferences are ready. What would you like to eat today? 🌿`,
         },
       ]);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Could not start your session.',
+          : authMode === 'register'
+            ? 'Could not create your account.'
+            : 'Could not sign in. Please check your credentials.',
       );
+    } finally {
+      setBusy(false);
     }
+  }
+
+  function openProfile() {
+    setProfileDraft({ ...profile, address: profile.address || '' });
+    setProfileAllergenText(profile.allergens.join(', '));
+    setProfileError('');
+    setProfileOpen(true);
+  }
+
+  async function saveProfile(e: FormEvent) {
+    e.preventDefault();
+    if (!token || profileSaving) return;
+    setProfileSaving(true);
+    setProfileError('');
+    const payload = {
+      diet: profileDraft.diet,
+      city: profileDraft.city.trim(),
+      budget: profileDraft.budget,
+      address: (profileDraft.address || '').trim() || null,
+      allergens: profileAllergenText.split(',').map((item) => item.trim()).filter(Boolean),
+    };
+    try {
+      const saved = await api<Profile>('/api/profile', token, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      const nextProfile: Profile = {
+        diet: saved.diet || payload.diet,
+        city: saved.city || payload.city,
+        budget: saved.budget || payload.budget,
+        allergens: saved.allergens || payload.allergens,
+        address: saved.address || '',
+      };
+      setProfile(nextProfile);
+      setAllergenText(nextProfile.allergens.join(', '));
+      setProfileDraft(nextProfile);
+      setProfileOpen(false);
+      // Refresh restaurant discovery if it is currently visible, using the saved preferences.
+      setRestaurants([]);
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : 'Could not save your profile. Please try again.');
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  function logout() {
+    try {
+      localStorage.removeItem('twiggy_token');
+    } catch {
+      // Continue with local logout if storage is unavailable.
+    }
+
+    setToken('');
+    setReady(false);
+    setBusy(false);
+    setCart(null);
+    setCartOpen(false);
+    setPreview(null);
+    setOrder(null);
+    setAdditionalConfirmed(false);
+    setHistoryOrders([]);
+    setHistoryTotal(0);
+    setTrackingOrderId(null);
+    setTrackedOrder(null);
+    setSelectedRestaurant(null);
+    setSelectedDish(null);
+    setChatRestaurantCards({});
+    setMessages([
+      {
+        id: 'welcome',
+        role: 'assistant',
+        content: 'Hey there! I’m Genie, your food companion. Sign in or create an account to start ordering. ✨',
+      },
+    ]);
+    setAuthMode('login');
+    setAuthPassword('');
+    setError('');
+    setSetupOpen(true);
   }
 
   async function sendMessage(text = input) {
@@ -1059,13 +1189,24 @@ export default function Home() {
             </div>
           </div>
 
-          <button
-            className="icon-btn"
-            aria-label="Edit profile"
-            onClick={() => setSetupOpen(true)}
-          >
-            <CircleHelp size={16} />
-          </button>
+          <div className="diet-card-actions">
+            <button
+              className="icon-btn profile-open-btn"
+              aria-label="View and edit profile"
+              title="View and edit profile"
+              onClick={openProfile}
+            >
+              <UserRound size={16} />
+            </button>
+            <button
+              className="icon-btn"
+              aria-label="Log out"
+              title="Log out"
+              onClick={logout}
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
         </div>
 
         <div className="side-footer">
@@ -1892,7 +2033,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* Profile setup modal */}
+      {/* Account authentication modal */}
 
       {setupOpen && (
         <div className="modal-backdrop">
@@ -1904,128 +2045,184 @@ export default function Home() {
               <div className="brand-mark">
                 <Sparkles size={20} />
               </div>
-
               <div>
                 twiggy<em>genie</em>
               </div>
             </div>
 
             <div className="modal-copy">
-              Let&apos;s personalise your food experience.
-              Tell Genie what works best for you.
+              {authMode === 'register'
+                ? 'Create your account and personalise your food experience.'
+                : 'Welcome back. Sign in to continue your food journey.'}
+            </div>
+
+            <label>
+              EMAIL ADDRESS
+              <input
+                type="email"
+                value={authEmail}
+                onChange={(event) => setAuthEmail(event.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+              />
+            </label>
+
+            <label>
+              PASSWORD
+              <input
+                type="password"
+                value={authPassword}
+                onChange={(event) => setAuthPassword(event.target.value)}
+                placeholder={authMode === 'register' ? 'At least 8 characters' : 'Enter your password'}
+                autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                minLength={authMode === 'register' ? 8 : 1}
+                required
+              />
+            </label>
+
+            {authMode === 'register' && (
+              <>
+                <label>
+                  FOOD PREFERENCE
+                  <select
+                    value={profile.diet}
+                    onChange={(event) => setProfile({ ...profile, diet: event.target.value as Profile['diet'] })}
+                  >
+                    <option value="veg">Vegetarian</option>
+                    <option value="jain">Jain</option>
+                    <option value="eggetarian">Eggetarian</option>
+                    <option value="nonveg">Non-vegetarian</option>
+                  </select>
+                </label>
+
+                <label>
+                  YOUR CITY
+                  <select
+                    value={profile.city}
+                    onChange={(event) => setProfile({ ...profile, city: event.target.value })}
+                  >
+                    <option>Bengaluru</option>
+                    <option>Mumbai</option>
+                    <option>Delhi</option>
+                    <option>Hyderabad</option>
+                    <option>Chennai</option>
+                    <option>Pune</option>
+                  </select>
+                </label>
+
+                <label>
+                  YOUR FOOD BUDGET
+                  <div className="budget-input">
+                    <span>₹</span>
+                    <input
+                      type="number"
+                      min="1"
+                      value={profile.budget}
+                      onChange={(event) => setProfile({ ...profile, budget: Number(event.target.value) })}
+                      required
+                    />
+                  </div>
+                </label>
+
+                <label>
+                  ALLERGIES
+                  <span className="optional"> (optional, comma separated)</span>
+                  <input
+                    type="text"
+                    value={allergenText}
+                    onChange={(event) => setAllergenText(event.target.value)}
+                    placeholder="e.g. peanuts, dairy"
+                  />
+                </label>
+              </>
+            )}
+
+            {error && <div className="modal-error">{error}</div>}
+
+            <button className="primary-btn" type="submit" disabled={busy}>
+              {busy
+                ? (authMode === 'register' ? 'Creating account...' : 'Signing in...')
+                : (authMode === 'register' ? 'Create my account' : 'Sign in')}
+              <ArrowUp size={16} />
+            </button>
+
+            <button
+              className="text-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setAuthMode(authMode === 'login' ? 'register' : 'login');
+                setError('');
+              }}
+            >
+              {authMode === 'login'
+                ? 'New to Twiggy Genie? Create an account'
+                : 'Already have an account? Sign in'}
+            </button>
+
+            <div className="privacy-note">
+              <ShieldCheck size={13} />
+              Your account and food preferences are used to personalise your experience.
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* View and edit account profile */}
+      {profileOpen && (
+        <div className="modal-backdrop profile-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !profileSaving) setProfileOpen(false); }}>
+          <form className="setup-modal profile-modal" onSubmit={saveProfile}>
+            <div className="profile-modal-heading">
+              <div>
+                <div className="modal-brand">
+                  <div className="brand-mark"><UserRound size={19} /></div>
+                  <div>Your <em>profile</em></div>
+                </div>
+                <div className="modal-copy">Manage the preferences Genie uses to personalise your food discovery.</div>
+              </div>
+              <button type="button" className="close-btn" onClick={() => setProfileOpen(false)} disabled={profileSaving} aria-label="Close profile"><X size={17} /></button>
             </div>
 
             <label>
               FOOD PREFERENCE
-
-              <select
-                value={profile.diet}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    diet: e.target.value as Profile['diet'],
-                  })
-                }
-              >
-                <option value="veg">
-                  Vegetarian
-                </option>
-
-                <option value="jain">
-                  Jain
-                </option>
-
-                <option value="eggetarian">
-                  Eggetarian
-                </option>
-
-                <option value="nonveg">
-                  Non-vegetarian
-                </option>
+              <select value={profileDraft.diet} onChange={(event) => setProfileDraft({ ...profileDraft, diet: event.target.value as Profile['diet'] })}>
+                <option value="veg">Vegetarian</option>
+                <option value="jain">Jain</option>
+                <option value="eggetarian">Eggetarian</option>
+                <option value="nonveg">Non-vegetarian</option>
               </select>
             </label>
 
             <label>
               YOUR CITY
-
-              <select
-                value={profile.city}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    city: e.target.value,
-                  })
-                }
-              >
-                <option>Bengaluru</option>
-                <option>Mumbai</option>
-                <option>Delhi</option>
-                <option>Hyderabad</option>
-                <option>Chennai</option>
-                <option>Pune</option>
-              </select>
+              <input type="text" value={profileDraft.city} onChange={(event) => setProfileDraft({ ...profileDraft, city: event.target.value })} placeholder="Enter your city" required />
             </label>
 
             <label>
-              YOUR FOOD BUDGET
-
+              FOOD BUDGET
               <div className="budget-input">
                 <span>₹</span>
-
-                <input
-                  type="number"
-                  min="1"
-                  value={profile.budget}
-                  onChange={(e) =>
-                    setProfile({
-                      ...profile,
-                      budget: Number(e.target.value),
-                    })
-                  }
-                  required
-                />
+                <input type="number" min="1" step="1" value={profileDraft.budget} onChange={(event) => setProfileDraft({ ...profileDraft, budget: Number(event.target.value) })} required />
               </div>
             </label>
 
             <label>
-              ALLERGIES
-              <span className="optional">
-                {' '}
-                (optional, comma separated)
-              </span>
-
-              <input
-                type="text"
-                value={allergenText}
-                onChange={(e) =>
-                  setAllergenText(e.target.value)
-                }
-                placeholder="e.g. peanuts, dairy"
-              />
+              ALLERGIES <span className="optional">(comma separated)</span>
+              <input type="text" value={profileAllergenText} onChange={(event) => setProfileAllergenText(event.target.value)} placeholder="e.g. peanuts, dairy, soy" />
             </label>
 
-            {error && (
-              <div className="modal-error">
-                {error}
-              </div>
-            )}
+            <label>
+              DELIVERY ADDRESS <span className="optional">(optional)</span>
+              <input type="text" value={profileDraft.address || ''} onChange={(event) => setProfileDraft({ ...profileDraft, address: event.target.value })} placeholder="Enter your delivery address" />
+            </label>
 
-            <button
-              className="primary-btn"
-              type="submit"
-              disabled={busy}
-            >
-              {busy
-                ? 'Setting up your Genie...'
-                : 'Start my food journey'}
-              <ArrowUp size={16} />
+            {profileError && <div className="modal-error">{profileError}</div>}
+            <button className="primary-btn" type="submit" disabled={profileSaving || !profileDraft.city.trim() || profileDraft.budget <= 0}>
+              {profileSaving ? 'Saving changes...' : 'Save profile'}
+              {profileSaving ? <LoaderCircle size={16} className="spin" /> : <Save size={16} />}
             </button>
-
-            <div className="privacy-note">
-              <ShieldCheck size={13} />
-              Your food preferences help Genie
-              personalise recommendations.
-            </div>
+            <button className="text-btn" type="button" onClick={() => setProfileOpen(false)} disabled={profileSaving}>Cancel</button>
           </form>
         </div>
       )}
