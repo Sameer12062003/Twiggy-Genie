@@ -33,12 +33,16 @@ mcp = FastMCP(
     transport_security=TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=[
-            "twiggy-genie-mcp-szta.onrender.com",
-            "twiggy-genie-mcp-szta.onrender.com:*",
-        ],
-        allowed_origins=[
-            "https://twiggy-genie-tau-five.vercel.app",
-        ],
+    "twiggy-genie-mcp-szta.onrender.com",
+    "twiggy-genie-mcp-szta.onrender.com:*",
+    "127.0.0.1:8001",
+    "localhost:8001",
+],
+allowed_origins=[
+    "https://twiggy-genie-tau-five.vercel.app",
+    "http://127.0.0.1:3000",
+    "http://localhost:3000",
+],
     ),
 )
 
@@ -75,7 +79,37 @@ def uid(ctx: Context) -> str:
 
 
 # ---------------------------------------------------------
-# 1. SEARCH RESTAURANTS
+# 1. GET USER PROFILE
+# ---------------------------------------------------------
+
+@mcp.tool()
+def get_user_profile(ctx: Context) -> dict:
+    """Return the authenticated user's food restrictions and preferences.
+
+    Call this before searching for food so allergy and dietary conflicts
+    can be identified before making recommendations.
+    """
+
+    user_id = uid(ctx)
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+
+        if not user:
+            raise ValueError("User not found")
+
+        p = profile(db, user)
+
+        return {
+            "diet": p.diet,
+            "allergens": list(p.allergens or []),
+            "city": p.city,
+            "budget": p.budget,
+        }
+
+
+# ---------------------------------------------------------
+# 2. SEARCH RESTAURANTS
 # ---------------------------------------------------------
 
 @mcp.tool()
@@ -189,7 +223,7 @@ def search_restaurants(
         }
 
 # ---------------------------------------------------------
-# 2. GET MENU
+# 3. GET MENU
 # ---------------------------------------------------------
 
 @mcp.tool()
@@ -243,7 +277,7 @@ def get_menu(
 
 
 # ---------------------------------------------------------
-# 3. ADD TO CART
+# 4. ADD TO CART
 # ---------------------------------------------------------
 
 
@@ -344,7 +378,7 @@ def add_to_cart(
 
 
 # ---------------------------------------------------------
-# 4. VIEW CART
+# 5. VIEW CART
 # ---------------------------------------------------------
 
 @mcp.tool()
@@ -372,7 +406,7 @@ def view_cart(ctx: Context) -> dict:
 
 
 # ---------------------------------------------------------
-# 5. PREVIEW ORDER
+# 6. PREVIEW ORDER
 # ---------------------------------------------------------
 
 @mcp.tool()
@@ -581,7 +615,7 @@ def set_cart_quantity(
 
 
 # ---------------------------------------------------------
-# 6. PLACE ORDER
+# 7. PLACE ORDER
 # ---------------------------------------------------------
 
 @mcp.tool()
@@ -617,7 +651,7 @@ def place_order(
 
 
 # ---------------------------------------------------------
-# 7. TRACK ORDER
+# 8. TRACK ORDER
 # ---------------------------------------------------------
 
 @mcp.tool()
@@ -642,7 +676,7 @@ def track_order(
 
 
 # ---------------------------------------------------------
-# 8. CANCEL ORDER
+# 9. CANCEL ORDER
 # ---------------------------------------------------------
 
 @mcp.tool()
