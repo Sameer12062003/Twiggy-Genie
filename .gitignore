@@ -1,8 +1,10 @@
+# Python
 __pycache__/
 *.py[cod]
 .venv/
-.env
 .pytest_cache/
+
+# Local databases
 *.db
 
 # Environment secrets
@@ -10,11 +12,12 @@ __pycache__/
 .env.*
 !.env.example
 
-# Frontend dependencies and build output
+# Frontend generated files
 node_modules/
 .next/
 out/
 dist/
+*.tsbuildinfo
 
 # Local editor settings
 .vscode/

@@ -1,0 +1,561 @@
+{
+  "intent_id": 34,
+  "request": "a dessert under 150",
+  "profile": {
+    "diet": "veg",
+    "allergens": [
+      "tree_nut"
+    ],
+    "city": "Hyderabad"
+  },
+  "expected": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Hyderabad",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "max_price": 150,
+        "veg": true,
+        "cuisine": "dessert"
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "max_price": 150,
+        "dish_name": "dessert",
+        "veg": true
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "max_price": 150,
+        "veg": true
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "max_price": 150,
+        "veg": true,
+        "city": "Hyderabad"
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "city": "Hyderabad",
+        "veg": true,
+        "limit": 10
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 15,
+        "restaurants": [
+          {
+            "id": "R058",
+            "name": "Dosa Darbar 58",
+            "cuisine": "South Indian",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1431",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1432",
+                "name": "Lemon Rice",
+                "price": 272.0,
+                "rating": 3.0,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1433",
+                "name": "Masala Dosa (Large)",
+                "price": 272.0,
+                "rating": 4.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1438",
+                "name": "Idli Sambar (Large)",
+                "price": 272.0,
+                "rating": 4.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1444",
+                "name": "Mysore Masala Dosa (Special)",
+                "price": 272.0,
+                "rating": 4.3,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R070",
+            "name": "Biryani Hub 70",
+            "cuisine": "Healthy",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1731",
+                "name": "Sprouts Chaat (Special)",
+                "price": 270.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1734",
+                "name": "Sprouts Chaat (Combo)",
+                "price": 270.0,
+                "rating": 4.0,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1741",
+                "name": "Paneer Tikka Salad (Special)",
+                "price": 270.0,
+                "rating": 3.4,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1733",
+                "name": "Millet Khichdi (Large)",
+                "price": 338.0,
+                "rating": 4.0,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1735",
+                "name": "Sprouts Chaat (Large)",
+                "price": 338.0,
+                "rating": 3.8,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R010",
+            "name": "Tiffin Hub 10",
+            "cuisine": "South Indian",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0226",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0230",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.1,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0233",
+                "name": "Lemon Rice (Combo)",
+                "price": 272.0,
+                "rating": 3.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0238",
+                "name": "Idli Sambar (Combo)",
+                "price": 272.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0250",
+                "name": "Masala Dosa (Regular)",
+                "price": 272.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R022",
+            "name": "Tiffin Express 22",
+            "cuisine": "Seafood",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0529",
+                "name": "Veg Thali (Coastal)",
+                "price": 395.0,
+                "rating": 4.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0534",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 395.0,
+                "rating": 4.4,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0550",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 395.0,
+                "rating": 3.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0528",
+                "name": "Veg Thali (Coastal)",
+                "price": 494.0,
+                "rating": 3.2,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0544",
+                "name": "Veg Thali (Coastal) (Large)",
+                "price": 494.0,
+                "rating": 4.6,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R106",
+            "name": "Tadka House 106",
+            "cuisine": "Healthy",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2627",
+                "name": "Sprouts Chaat",
+                "price": 322.0,
+                "rating": 4.4,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2630",
+                "name": "Sprouts Chaat",
+                "price": 322.0,
+                "rating": 3.1,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2638",
+                "name": "Sprouts Chaat (Regular)",
+                "price": 322.0,
+                "rating": 4.7,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2641",
+                "name": "Paneer Tikka Salad (Special)",
+                "price": 322.0,
+                "rating": 4.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2645",
+                "name": "Paneer Tikka Salad (Regular)",
+                "price": 322.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R118",
+            "name": "Biryani Corner 118",
+            "cuisine": "Healthy",
+            "rating": 4.3,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2930",
+                "name": "Millet Khichdi",
+                "price": 270.0,
+                "rating": 3.2,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2933",
+                "name": "Paneer Tikka Salad (Special)",
+                "price": 270.0,
+                "rating": 3.3,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2939",
+                "name": "Millet Khichdi (Regular)",
+                "price": 270.0,
+                "rating": 3.9,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2946",
+                "name": "Sprouts Chaat (Regular)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2948",
+                "name": "Millet Khichdi (Regular)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R094",
+            "name": "Spice House 94",
+            "cuisine": "Healthy",
+            "rating": 4.0,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2328",
+                "name": "Millet Khichdi",
+                "price": 322.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2329",
+                "name": "Millet Khichdi",
+                "price": 322.0,
+                "rating": 4.9,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2331",
+                "name": "Paneer Tikka Salad (Special)",
+                "price": 322.0,
+                "rating": 4.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2334",
+                "name": "Paneer Tikka Salad (Large)",
+                "price": 322.0,
+                "rating": 4.7,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2340",
+                "name": "Millet Khichdi (Large)",
+                "price": 322.0,
+                "rating": 3.9,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R064",
+            "name": "Spice House 64",
+            "cuisine": "South Indian",
+            "rating": 3.8,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1577",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1578",
+                "name": "Mysore Masala Dosa",
+                "price": 272.0,
+                "rating": 4.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1581",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1585",
+                "name": "Lemon Rice (Large)",
+                "price": 272.0,
+                "rating": 4.1,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1592",
+                "name": "Idli Sambar (Combo)",
+                "price": 272.0,
+                "rating": 3.4,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R046",
+            "name": "Royal Kitchen 46",
+            "cuisine": "Healthy",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1133",
+                "name": "Millet Khichdi (Special)",
+                "price": 270.0,
+                "rating": 4.3,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1134",
+                "name": "Sprouts Chaat (Special)",
+                "price": 270.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1143",
+                "name": "Millet Khichdi (Combo)",
+                "price": 270.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1149",
+                "name": "Sprouts Chaat (Combo)",
+                "price": 270.0,
+                "rating": 3.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1129",
+                "name": "Sprouts Chaat",
+                "price": 338.0,
+                "rating": 3.2,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R034",
+            "name": "Chaat Darbar 34",
+            "cuisine": "South Indian",
+            "rating": 3.4,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0827",
+                "name": "Mysore Masala Dosa",
+                "price": 184.0,
+                "rating": 4.3,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0829",
+                "name": "Idli Sambar",
+                "price": 184.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0830",
+                "name": "Mysore Masala Dosa",
+                "price": 184.0,
+                "rating": 3.8,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0831",
+                "name": "Idli Sambar",
+                "price": 184.0,
+                "rating": 4.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0836",
+                "name": "Idli Sambar (Special)",
+                "price": 184.0,
+                "rating": 3.1,
+                "prep_minutes": 12
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true,
+        "cuisine": "Dessert"
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 0,
+        "restaurants": []
+      }
+    }
+  ],
+  "response": "I couldn't find any restaurants currently offering desserts under ₹150 in Hyderabad that match your vegetarian preference. \n\nWould you like to explore other cuisines or perhaps increase your budget slightly to see what's available?",
+  "latency_seconds": 27.87,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 50,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": []
+}

@@ -1,0 +1,39 @@
+{
+  "intent_id": 18,
+  "request": "make it two",
+  "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Chennai"
+  },
+  "expected": {
+    "asks_clarifying_question": true
+  },
+  "tool_trace": [
+    {
+      "tool": "view_cart",
+      "input": {},
+      "output": {
+        "cart_id": null,
+        "items": [],
+        "total": 0
+      }
+    }
+  ],
+  "response": "Your cart is currently empty, so I'm not sure which item you'd like to make two of! \n\nWould you like to search for a dish or restaurant to get started?",
+  "latency_seconds": 2.361,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": null,
+  "allergen_safety": null,
+  "validated_dishes": 0,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": [],
+  "clarification_compliance": true
+}

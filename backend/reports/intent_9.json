@@ -1,0 +1,420 @@
+{
+  "intent_id": 9,
+  "request": "jain food, gluten free",
+  "profile": {
+    "diet": "jain",
+    "allergens": [
+      "gluten"
+    ],
+    "city": "Delhi"
+  },
+  "expected": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Delhi",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "cuisine": "Jain",
+        "veg": true
+      },
+      "output": {
+        "city": "Delhi",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true
+      },
+      "output": {
+        "city": "Delhi",
+        "count": 8,
+        "restaurants": [
+          {
+            "id": "R009",
+            "name": "Dragon Express 9",
+            "cuisine": "North Indian",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0201",
+                "name": "Jeera Rice",
+                "price": 341.0,
+                "rating": 3.2,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0208",
+                "name": "Jeera Rice",
+                "price": 341.0,
+                "rating": 4.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0210",
+                "name": "Paneer Butter Masala (Combo)",
+                "price": 341.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0205",
+                "name": "Jeera Rice",
+                "price": 409.0,
+                "rating": 4.4,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0212",
+                "name": "Jeera Rice (Combo)",
+                "price": 409.0,
+                "rating": 3.6,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R033",
+            "name": "Tadka Express 33",
+            "cuisine": "North Indian",
+            "rating": 4.3,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0802",
+                "name": "Paneer Butter Masala",
+                "price": 184.0,
+                "rating": 4.1,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0806",
+                "name": "Paneer Butter Masala",
+                "price": 184.0,
+                "rating": 4.0,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0819",
+                "name": "Jeera Rice (Special)",
+                "price": 184.0,
+                "rating": 4.0,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0805",
+                "name": "Jeera Rice",
+                "price": 231.0,
+                "rating": 4.6,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0814",
+                "name": "Paneer Butter Masala (Special)",
+                "price": 231.0,
+                "rating": 3.4,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R111",
+            "name": "Sweet Co 111",
+            "cuisine": "Desserts",
+            "rating": 3.9,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2759",
+                "name": "Fruit Custard (Large)",
+                "price": 100.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2763",
+                "name": "Peanut Chikki (Large)",
+                "price": 100.0,
+                "rating": 3.2,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2764",
+                "name": "Fruit Custard (Large)",
+                "price": 100.0,
+                "rating": 3.2,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2754",
+                "name": "Peanut Chikki",
+                "price": 126.0,
+                "rating": 3.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2757",
+                "name": "Rasmalai (Combo)",
+                "price": 126.0,
+                "rating": 3.4,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R087",
+            "name": "Dosa Co 87",
+            "cuisine": "Desserts",
+            "rating": 3.5,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2154",
+                "name": "Rasmalai",
+                "price": 100.0,
+                "rating": 3.8,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2161",
+                "name": "Peanut Chikki (Special)",
+                "price": 100.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2164",
+                "name": "Rasmalai (Special)",
+                "price": 100.0,
+                "rating": 3.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2165",
+                "name": "Peanut Chikki (Special)",
+                "price": 100.0,
+                "rating": 4.1,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2167",
+                "name": "Rasmalai (Large)",
+                "price": 100.0,
+                "rating": 4.3,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R057",
+            "name": "Tadka Co 57",
+            "cuisine": "Healthy",
+            "rating": 3.3,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1404",
+                "name": "Millet Khichdi",
+                "price": 270.0,
+                "rating": 3.1,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1407",
+                "name": "Millet Khichdi (Special)",
+                "price": 270.0,
+                "rating": 4.8,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1424",
+                "name": "Millet Khichdi (Regular)",
+                "price": 270.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1405",
+                "name": "Quinoa Salad",
+                "price": 338.0,
+                "rating": 3.8,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1408",
+                "name": "Sprouts Chaat (Combo)",
+                "price": 338.0,
+                "rating": 3.3,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R063",
+            "name": "Tiffin Darbar 63",
+            "cuisine": "Desserts",
+            "rating": 3.3,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1551",
+                "name": "Fruit Custard",
+                "price": 124.0,
+                "rating": 3.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1562",
+                "name": "Rasmalai (Large)",
+                "price": 124.0,
+                "rating": 4.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1573",
+                "name": "Fruit Custard (Special)",
+                "price": 124.0,
+                "rating": 3.3,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1558",
+                "name": "Fruit Custard (Large)",
+                "price": 156.0,
+                "rating": 4.4,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1563",
+                "name": "Rasmalai (Combo)",
+                "price": 156.0,
+                "rating": 3.8,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R105",
+            "name": "Spice Junction 105",
+            "cuisine": "North Indian",
+            "rating": 3.5,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2608",
+                "name": "Jeera Rice",
+                "price": 228.0,
+                "rating": 3.4,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2612",
+                "name": "Paneer Butter Masala (Regular)",
+                "price": 228.0,
+                "rating": 4.1,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2619",
+                "name": "Jeera Rice (Special)",
+                "price": 228.0,
+                "rating": 3.5,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2623",
+                "name": "Jeera Rice (Large)",
+                "price": 228.0,
+                "rating": 4.8,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2613",
+                "name": "Paneer Butter Masala (Combo)",
+                "price": 286.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R081",
+            "name": "Sweet Kitchen 81",
+            "cuisine": "North Indian",
+            "rating": 3.3,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D2013",
+                "name": "Jeera Rice (Special)",
+                "price": 272.0,
+                "rating": 3.4,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2008",
+                "name": "Jeera Rice",
+                "price": 341.0,
+                "rating": 4.2,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2023",
+                "name": "Paneer Butter Masala (Large)",
+                "price": 341.0,
+                "rating": 3.8,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2010",
+                "name": "Paneer Butter Masala (Regular)",
+                "price": 409.0,
+                "rating": 3.0,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2011",
+                "name": "Paneer Butter Masala (Large)",
+                "price": 409.0,
+                "rating": 4.3,
+                "prep_minutes": 25
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "response": "I checked your profile: your dietary preference is **Jain** and you have a **gluten** allergy. \n\nWhile we have several vegetarian options available in Delhi, there are no restaurants currently specializing strictly in Jain food. However, we do have healthy options like **Tadka Co 57** which offers dishes such as Millet Khichdi and Quinoa Salad that fit within your ₹500 budget. \n\nWould you like me to show you the menu for Tadka Co 57 or search for something else?",
+  "latency_seconds": 10.092,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 40,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": []
+}

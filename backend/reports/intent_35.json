@@ -1,0 +1,873 @@
+{
+  "intent_id": 35,
+  "request": "a vegetarian dinner without dairy under 350",
+  "profile": {
+    "diet": "veg",
+    "allergens": [
+      "dairy"
+    ],
+    "city": "Pune"
+  },
+  "expected": {
+    "diet_ok": true,
+    "no_allergen": "dairy",
+    "max_total": 350
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Pune",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "max_price": 350,
+        "veg": true
+      },
+      "output": {
+        "city": "Pune",
+        "count": 19,
+        "restaurants": [
+          {
+            "id": "R047",
+            "name": "Coastal Point 47",
+            "cuisine": "Desserts",
+            "rating": 4.8,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1162",
+                "name": "Peanut Chikki (Large)",
+                "price": 126.0,
+                "rating": 3.9,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1174",
+                "name": "Peanut Chikki (Special)",
+                "price": 126.0,
+                "rating": 3.1,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1154",
+                "name": "Peanut Chikki",
+                "price": 151.0,
+                "rating": 3.5,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1159",
+                "name": "Peanut Chikki (Large)",
+                "price": 151.0,
+                "rating": 3.2,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1170",
+                "name": "Peanut Chikki (Combo)",
+                "price": 151.0,
+                "rating": 3.4,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R023",
+            "name": "Chaat Point 23",
+            "cuisine": "Desserts",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0558",
+                "name": "Peanut Chikki (Large)",
+                "price": 100.0,
+                "rating": 4.0,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0571",
+                "name": "Peanut Chikki (Regular)",
+                "price": 100.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0566",
+                "name": "Peanut Chikki (Regular)",
+                "price": 126.0,
+                "rating": 3.9,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0567",
+                "name": "Peanut Chikki (Regular)",
+                "price": 126.0,
+                "rating": 3.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0551",
+                "name": "Peanut Chikki",
+                "price": 151.0,
+                "rating": 3.0,
+                "prep_minutes": 18
+              }
+            ]
+          },
+          {
+            "id": "R059",
+            "name": "Grill Cafe 59",
+            "cuisine": "Chinese",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1451",
+                "name": "Schezwan Fried Rice",
+                "price": 184.0,
+                "rating": 3.2,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1455",
+                "name": "Veg Hakka Noodles",
+                "price": 184.0,
+                "rating": 4.6,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1465",
+                "name": "Veg Manchurian (Combo)",
+                "price": 184.0,
+                "rating": 3.4,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1466",
+                "name": "Veg Hakka Noodles (Combo)",
+                "price": 184.0,
+                "rating": 4.8,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1469",
+                "name": "Schezwan Fried Rice (Special)",
+                "price": 184.0,
+                "rating": 3.2,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R077",
+            "name": "Green Cafe 77",
+            "cuisine": "Street Food",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1903",
+                "name": "Bhel Puri",
+                "price": 114.0,
+                "rating": 4.2,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1905",
+                "name": "Dabeli",
+                "price": 114.0,
+                "rating": 3.8,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1912",
+                "name": "Pani Puri (Special)",
+                "price": 114.0,
+                "rating": 4.1,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1922",
+                "name": "Bhel Puri (Special)",
+                "price": 114.0,
+                "rating": 4.0,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1901",
+                "name": "Vada Pav",
+                "price": 143.0,
+                "rating": 3.5,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R107",
+            "name": "Masala Express 107",
+            "cuisine": "Chinese",
+            "rating": 4.4,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2654",
+                "name": "Veg Hakka Noodles",
+                "price": 228.0,
+                "rating": 4.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2661",
+                "name": "Schezwan Fried Rice (Regular)",
+                "price": 228.0,
+                "rating": 3.5,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2672",
+                "name": "Schezwan Fried Rice (Large)",
+                "price": 228.0,
+                "rating": 3.7,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2664",
+                "name": "Veg Manchurian (Special)",
+                "price": 286.0,
+                "rating": 3.6,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2669",
+                "name": "Veg Hakka Noodles (Special)",
+                "price": 286.0,
+                "rating": 4.7,
+                "prep_minutes": 18
+              }
+            ]
+          },
+          {
+            "id": "R071",
+            "name": "Tiffin Cafe 71",
+            "cuisine": "South Indian",
+            "rating": 4.1,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1753",
+                "name": "Masala Dosa",
+                "price": 272.0,
+                "rating": 4.7,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1754",
+                "name": "Lemon Rice",
+                "price": 272.0,
+                "rating": 3.2,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1762",
+                "name": "Masala Dosa (Special)",
+                "price": 272.0,
+                "rating": 3.7,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1763",
+                "name": "Medu Vada (Combo)",
+                "price": 272.0,
+                "rating": 4.6,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1765",
+                "name": "Medu Vada (Special)",
+                "price": 272.0,
+                "rating": 3.4,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R089",
+            "name": "Spice Express 89",
+            "cuisine": "North Indian",
+            "rating": 4.0,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2208",
+                "name": "Jeera Rice",
+                "price": 272.0,
+                "rating": 4.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2210",
+                "name": "Chole Bhature (Combo)",
+                "price": 272.0,
+                "rating": 3.3,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2205",
+                "name": "Jeera Rice",
+                "price": 341.0,
+                "rating": 4.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2209",
+                "name": "Chole Bhature (Combo)",
+                "price": 341.0,
+                "rating": 4.7,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R011",
+            "name": "Desi Darbar 11",
+            "cuisine": "Chinese",
+            "rating": 3.9,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0251",
+                "name": "Veg Manchurian",
+                "price": 228.0,
+                "rating": 3.5,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0261",
+                "name": "Schezwan Fried Rice (Combo)",
+                "price": 228.0,
+                "rating": 3.9,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0262",
+                "name": "Veg Hakka Noodles (Large)",
+                "price": 228.0,
+                "rating": 3.8,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0270",
+                "name": "Veg Manchurian (Combo)",
+                "price": 228.0,
+                "rating": 4.8,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0275",
+                "name": "Veg Manchurian (Regular)",
+                "price": 228.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R101",
+            "name": "Dosa Darbar 101",
+            "cuisine": "Street Food",
+            "rating": 3.8,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2505",
+                "name": "Vada Pav",
+                "price": 92.0,
+                "rating": 4.9,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2508",
+                "name": "Pani Puri (Special)",
+                "price": 92.0,
+                "rating": 4.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2513",
+                "name": "Vada Pav (Regular)",
+                "price": 92.0,
+                "rating": 4.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2516",
+                "name": "Bhel Puri (Special)",
+                "price": 92.0,
+                "rating": 3.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2524",
+                "name": "Bhel Puri (Regular)",
+                "price": 92.0,
+                "rating": 4.2,
+                "prep_minutes": 18
+              }
+            ]
+          },
+          {
+            "id": "R029",
+            "name": "Tadka Junction 29",
+            "cuisine": "South Indian",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0704",
+                "name": "Lemon Rice",
+                "price": 228.0,
+                "rating": 4.4,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0705",
+                "name": "Rava Upma",
+                "price": 228.0,
+                "rating": 3.2,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0706",
+                "name": "Lemon Rice",
+                "price": 228.0,
+                "rating": 3.7,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0707",
+                "name": "Idli Sambar",
+                "price": 228.0,
+                "rating": 4.8,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0709",
+                "name": "Lemon Rice (Large)",
+                "price": 228.0,
+                "rating": 4.6,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R083",
+            "name": "Dragon Point 83",
+            "cuisine": "Chinese",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2058",
+                "name": "Schezwan Fried Rice (Large)",
+                "price": 228.0,
+                "rating": 4.1,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2075",
+                "name": "Schezwan Fried Rice (Regular)",
+                "price": 228.0,
+                "rating": 3.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2051",
+                "name": "Schezwan Fried Rice",
+                "price": 286.0,
+                "rating": 3.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2053",
+                "name": "Veg Manchurian",
+                "price": 286.0,
+                "rating": 4.4,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2056",
+                "name": "Schezwan Fried Rice",
+                "price": 286.0,
+                "rating": 4.3,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R005",
+            "name": "Tadka Junction 5",
+            "cuisine": "Street Food",
+            "rating": 4.5,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D0106",
+                "name": "Bhel Puri",
+                "price": 114.0,
+                "rating": 3.7,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0121",
+                "name": "Vada Pav (Special)",
+                "price": 114.0,
+                "rating": 4.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0103",
+                "name": "Pani Puri",
+                "price": 143.0,
+                "rating": 3.6,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0105",
+                "name": "Dabeli",
+                "price": 143.0,
+                "rating": 3.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0107",
+                "name": "Dabeli (Large)",
+                "price": 143.0,
+                "rating": 4.0,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R095",
+            "name": "Urban Express 95",
+            "cuisine": "Desserts",
+            "rating": 3.9,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2364",
+                "name": "Peanut Chikki (Regular)",
+                "price": 124.0,
+                "rating": 4.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2357",
+                "name": "Peanut Chikki (Special)",
+                "price": 156.0,
+                "rating": 4.8,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2363",
+                "name": "Peanut Chikki (Combo)",
+                "price": 156.0,
+                "rating": 4.6,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2365",
+                "name": "Peanut Chikki (Regular)",
+                "price": 156.0,
+                "rating": 3.1,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R053",
+            "name": "Dosa Cafe 53",
+            "cuisine": "Street Food",
+            "rating": 3.7,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D1302",
+                "name": "Bhel Puri",
+                "price": 136.0,
+                "rating": 3.8,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1304",
+                "name": "Vada Pav",
+                "price": 136.0,
+                "rating": 3.9,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1305",
+                "name": "Vada Pav",
+                "price": 136.0,
+                "rating": 3.3,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1307",
+                "name": "Vada Pav (Special)",
+                "price": 136.0,
+                "rating": 4.9,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1316",
+                "name": "Dabeli (Regular)",
+                "price": 136.0,
+                "rating": 4.2,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R119",
+            "name": "Urban Kitchen 119",
+            "cuisine": "Desserts",
+            "rating": 3.5,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2960",
+                "name": "Peanut Chikki (Regular)",
+                "price": 124.0,
+                "rating": 3.1,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2970",
+                "name": "Peanut Chikki (Combo)",
+                "price": 124.0,
+                "rating": 3.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2957",
+                "name": "Peanut Chikki (Large)",
+                "price": 156.0,
+                "rating": 3.6,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2965",
+                "name": "Peanut Chikki (Special)",
+                "price": 187.0,
+                "rating": 3.3,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R017",
+            "name": "Masala Kitchen 17",
+            "cuisine": "North Indian",
+            "rating": 4.7,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D0410",
+                "name": "Chole Bhature (Combo)",
+                "price": 228.0,
+                "rating": 3.9,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0404",
+                "name": "Jeera Rice",
+                "price": 286.0,
+                "rating": 4.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0411",
+                "name": "Chole Bhature (Special)",
+                "price": 286.0,
+                "rating": 4.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0423",
+                "name": "Jeera Rice (Large)",
+                "price": 286.0,
+                "rating": 3.9,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0402",
+                "name": "Chole Bhature",
+                "price": 343.0,
+                "rating": 3.5,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R035",
+            "name": "Dosa Point 35",
+            "cuisine": "Chinese",
+            "rating": 4.0,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D0851",
+                "name": "Veg Hakka Noodles",
+                "price": 272.0,
+                "rating": 4.2,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0853",
+                "name": "Schezwan Fried Rice",
+                "price": 272.0,
+                "rating": 3.9,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0855",
+                "name": "Schezwan Fried Rice",
+                "price": 272.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0859",
+                "name": "Veg Manchurian (Special)",
+                "price": 272.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0870",
+                "name": "Veg Manchurian (Special)",
+                "price": 272.0,
+                "rating": 4.7,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R041",
+            "name": "Dosa House 41",
+            "cuisine": "North Indian",
+            "rating": 3.7,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D1001",
+                "name": "Jeera Rice",
+                "price": 228.0,
+                "rating": 4.9,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1007",
+                "name": "Chole Bhature",
+                "price": 228.0,
+                "rating": 4.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1015",
+                "name": "Chole Bhature (Combo)",
+                "price": 228.0,
+                "rating": 4.1,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1016",
+                "name": "Jeera Rice (Large)",
+                "price": 228.0,
+                "rating": 3.3,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1006",
+                "name": "Chole Bhature",
+                "price": 343.0,
+                "rating": 4.7,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R113",
+            "name": "Coastal Kitchen 113",
+            "cuisine": "North Indian",
+            "rating": 3.6,
+            "estimated_eta_minutes": 29,
+            "matching_dishes": [
+              {
+                "id": "D2824",
+                "name": "Chole Bhature (Large)",
+                "price": 228.0,
+                "rating": 4.7,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2816",
+                "name": "Chole Bhature (Combo)",
+                "price": 286.0,
+                "rating": 4.5,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2819",
+                "name": "Jeera Rice (Large)",
+                "price": 286.0,
+                "rating": 4.1,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2806",
+                "name": "Jeera Rice",
+                "price": 343.0,
+                "rating": 3.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2821",
+                "name": "Jeera Rice (Combo)",
+                "price": 343.0,
+                "rating": 4.2,
+                "prep_minutes": 20
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "response": "Here are some great vegetarian and dairy-free dinner options under ₹350 in Pune:\n\n**1. Grill Cafe 59 (Chinese)**\n*   **Veg Hakka Noodles**\n    *   Dish ID: D1455\n    *   Price: ₹184.0\n    *   Preparation time: 20 minutes\n    *   Rating: 4.6/5\n*   **Schezwan Fried Rice**\n    *   Dish ID: D1451\n    *   Price: ₹184.0\n    *   Preparation time: 12 minutes\n    *   Rating: 3.2/5\n\n**2. Masala Kitchen 17 (North Indian)**\n*   **Chole Bhature (Combo)**\n    *   Dish ID: D0410\n    *   Price: ₹228.0\n    *   Preparation time: 20 minutes\n    *   Rating: 3.9/5\n*   **Jeera Rice**\n    *   Dish ID: D0404\n    *   Price: ₹286.0\n    *   Preparation time: 20 minutes\n    *   Rating: 4.7/5\n\n**3. Masala Express 107 (Chinese)**\n*   **Veg Hakka Noodles**\n    *   Dish ID: D2654\n    *   Price: ₹228.0\n    *   Preparation time: 12 minutes\n    *   Rating: 4.5/5\n*   **Schezwan Fried Rice (Regular)**\n    *   Dish ID: D2661\n    *   Price: ₹228.0\n    *   Preparation time: 10 minutes\n    *   Rating: 3.5/5\n\n**4. Tiffin Cafe 71 (South Indian)**\n*   **Masala Dosa**\n    *   Dish ID: D1753\n    *   Price: ₹272.0\n    *   Preparation time: 25 minutes\n    *   Rating: 4.7/5\n*   **Lemon Rice**\n    *   Dish ID: D1754\n    *   Price: ₹272.0\n    *   Preparation time: 10 minutes\n    *   Rating: 3.2/5\n\nLet me know if you'd like to add any of these to your cart!",
+  "latency_seconds": 7.502,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 92,
+  "missing_dish_ids": [],
+  "budget_compliance": true,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": true,
+  "checked_recommendations": 8,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": []
+}

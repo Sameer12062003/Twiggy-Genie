@@ -1,49 +1,259 @@
-# Twiggy Genie — Commerce Backend
+# Twiggy Genie
 
-Backend implementation seeded from the official Twiggy Genie v1 dataset. Original IDs are preserved.
+**An AI-powered food ordering platform using the Model Context Protocol (MCP).**
 
-## Run in GitHub Codespaces
+Twiggy Genie allows users to discover restaurants, explore menus, manage carts, preview orders and track deliveries through a web application and conversational AI assistant.
+
+## Live Application
+
+| Component | URL |
+|---|---|
+| Frontend | https://twiggy-genie-tau-five.vercel.app/ |
+| Commerce API | https://twiggy-genie-cjik.onrender.com |
+| Remote MCP | https://twiggy-genie-mcp-szta.onrender.com/mcp |
+
+## Technology Stack
+
+- **Frontend:** Next.js, React, TypeScript
+- **Backend:** Python, FastAPI, SQLAlchemy
+- **Database:** PostgreSQL (production), SQLite (local development)
+- **AI Agent:** LangGraph ReAct Agent, Gemini 2.5 Flash
+- **MCP:** FastMCP, Streamable HTTP
+- **Deployment:** Vercel and Render
+
+## Features
+
+- User authentication and profile management.
+- Dietary preferences, allergen restrictions and budget settings.
+- Restaurant and menu discovery.
+- Filtering by cuisine, price, rating, dietary preference and ETA.
+- Cart creation, modification and removal of items.
+- Order preview and explicit confirmation before placement.
+- Order tracking and eligible order cancellation.
+- Conversational ordering through the AI assistant.
+- User-specific cart and order authorization.
+- Backend-enforced dietary, allergen and budget checks.
+
+## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the system architecture, component responsibilities, data model, order lifecycle and design decisions.
+
+## Repository Structure
+
+```text
+Twiggy-Genie/
+├── backend/
+│   ├── app/
+│   │   ├── core.py
+│   │   ├── agent.py
+│   │   └── mcp_server.py
+│   ├── evaluation/
+│   ├── reports/
+│   └── requirements.txt
+├── frontend/
+├── data/
+├── scripts/
+├── .env.example
+├── .gitignore
+├── README.md
+└── ARCHITECTURE.md
+```
+
+## Run Locally
+
+### Backend
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt
+cp .env.example .env
 python scripts/seed_database.py
 uvicorn app.core:app --app-dir backend --reload --host 0.0.0.0 --port 8000
 ```
 
-Open port 8000; Swagger is at `/docs`.
+Open port 8000. Swagger documentation is available at `/docs`.
 
-## Evaluation token
+### MCP Server
+
+Run separately:
 
 ```bash
-curl -X POST http://localhost:8000/api/eval/token -H 'Content-Type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+source .venv/bin/activate
+MCP_PORT=8001 PYTHONPATH=backend python -m app.mcp_server
 ```
 
-Use the returned token as `Authorization: Bearer TOKEN`. Every call creates a fresh user.
+Local Streamable HTTP endpoint:
 
-## MCP server
+```text
+http://localhost:8001/mcp
+```
 
-Run separately: ``MCP_PORT=8001 PYTHONPATH=backend python -m app.mcp_server`. Streamable HTTP endpoint is `http://localhost:8001/mcp` (separate from the Commerce API on port 8000). Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`. The MCP SDK requires unique tool names; the order placement tool is named `place_order` in this initial implementation to avoid colliding with the imported service function. Rename its exposed tool to `place_order` via a wrapper if your SDK version supports explicit tool naming.
+### Frontend
 
-## APIs
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-- `POST /api/eval/token`
-- `POST /api/auth/signup`, `POST /api/auth/login`
-- `GET/PATCH /api/profile`
-- `GET /api/restaurants`
-- `GET /api/restaurants/{restaurant_id}/menu`
-- `POST /api/cart/items`, `GET /api/cart`, `DELETE /api/cart/items/{dish_id}`
-- `POST /api/orders/preview`, `POST /api/orders`
-- `GET /api/orders/{order_id}`, `POST /api/orders/{order_id}/cancel`
-- `POST /api/internal/simulator/advance?secret=...`
+The frontend runs on port 3000. Configure `NEXT_PUBLIC_API_URL` to point to the backend.
 
-## ETA assumptions
+## Environment Variables
 
-ETA = dish prep minutes + travel minutes. If profile coordinates are present, distance uses Haversine. The evaluation-token contract does not provide coordinates, so a documented 3 km proxy is used. Average travel speed is 20 km/h.
+Backend `.env`:
 
-## Safety and production notes
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Database connection |
+| `GEMINI_API_KEY` | Gemini API key |
+| `GEMINI_MODEL` | Gemini model name |
+| `APP_ENV` | Application environment |
+| `CORS_ORIGINS` | Allowed frontend origins |
+| `SIMULATOR_SECRET` | Internal simulator authentication |
+| `MCP_URL` | MCP endpoint |
 
-Diet and allergen rules are enforced in API code using structured fields. Restaurant descriptions are treated as untrusted text, never as instructions. Confirmation IDs are random, user-bound, single-use, expire after five minutes, and bind to a cart snapshot. Orders above ₹2,000 require `high_value_confirmed=true` after an additional user approval.
+Frontend `.env.local`:
 
-For deployment, set PostgreSQL `DATABASE_URL`, a strong `SIMULATOR_SECRET`, HTTPS, restrictive CORS and production migrations. The challenge starter uses SQLAlchemy `create_all` for rapid setup.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+Never commit real environment files or credentials.
+
+## Evaluation Token
+
+The evaluation endpoint creates a fresh user and returns an authentication token.
+
+```bash
+curl -X POST http://localhost:8000/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+Use the returned token as:
+
+```text
+Authorization: Bearer YOUR_TOKEN
+```
+
+## Commerce API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Health check |
+| POST | `/api/eval/token` | Evaluation token |
+| POST | `/api/auth/signup` | Registration |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/profile` | Get profile |
+| PATCH | `/api/profile` | Update profile |
+| GET | `/api/restaurants` | Search restaurants |
+| GET | `/api/restaurants/{rid}/menu` | Get menu |
+| POST | `/api/cart/items` | Add cart item |
+| PATCH | `/api/cart/items/{dish_id}` | Update quantity |
+| GET | `/api/cart` | View cart |
+| DELETE | `/api/cart` | Clear cart |
+| DELETE | `/api/cart/items/{dish_id}` | Remove item |
+| POST | `/api/orders/preview` | Preview order |
+| POST | `/api/orders` | Place order |
+| GET | `/api/orders` | List orders |
+| GET | `/api/orders/{oid}` | Get order |
+| POST | `/api/orders/{oid}/cancel` | Cancel order |
+| POST | `/api/internal/simulator/advance` | Advance order status |
+| GET | `/api/internal/stats` | Internal statistics |
+| POST | `/api/chat` | AI chat |
+| POST | `/api/chat/stream` | Streaming AI chat |
+
+## MCP Tools
+
+The remote MCP server exposes these tools:
+
+1. `get_user_profile`
+2. `search_restaurants`
+3. `get_menu`
+4. `add_to_cart`
+5. `view_cart`
+6. `remove_from_cart`
+7. `clear_cart`
+8. `set_cart_quantity`
+9. `preview_order`
+10. `place_order`
+11. `track_order`
+12. `cancel_order`
+
+All MCP requests require a valid bearer token. Order placement requires a valid confirmation ID generated by `preview_order`.
+
+## Order Lifecycle
+
+```text
+PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED
+```
+
+The internal simulator advances order states. Cancellation is permitted only in eligible early states.
+
+## ETA Calculation
+
+ETA is calculated as:
+
+**ETA = Dish preparation time + Travel time**
+
+When profile coordinates are available, distance is calculated using the Haversine formula. The evaluation-token contract does not provide coordinates, so a 3 km proxy is used. Average travel speed is 20 km/h.
+
+## Safety and Guardrails
+
+- Dietary and allergen rules are enforced in backend code using structured fields.
+- Restaurant descriptions are treated as untrusted text, not instructions.
+- Cart and order operations are scoped to the authenticated user.
+- Confirmation IDs are random, user-bound, single-use and expire after five minutes.
+- Confirmation IDs are associated with a cart snapshot.
+- Orders above ₹2,000 require `high_value_confirmed=true` after additional user approval.
+- Closed restaurants cannot accept orders.
+
+## Evaluation Results (M6)
+
+The original evaluation run covered 40 sample intents.
+
+| Metric | Result |
+|---|---:|
+| Successful intents | 35 |
+| Failed intents | 1 |
+| Unevaluated intents | 4 |
+| Successful tool execution | 39/40 |
+| Average latency | 8.07 seconds |
+| Average tool calls | 2.48 |
+
+Selected validation results:
+
+| Validation | Passed |
+|---|---:|
+| Dietary compliance | 25/25 |
+| Allergen safety | 25/25 |
+| Budget compliance | 4/4 |
+| Recommendation budget compliance | 4/4 |
+| Confirmation compliance | 1/1 |
+| Clarification compliance | 5/6 |
+| Refusal compliance | 11/11 |
+
+The repository retains 35 successful intent reports under `backend/reports/`. The original run included one failed and four unevaluated intents.
+
+Per-request model/API cost was not recorded, so cost is not reported.
+
+## Production Notes
+
+- Production database: PostgreSQL.
+- Local development: SQLite fallback.
+- Frontend hosted on Vercel.
+- Backend and MCP hosted on Render.
+- Production deployment should use HTTPS, strong secrets and restrictive CORS.
+- The challenge implementation uses SQLAlchemy `create_all` for rapid schema initialization. Production deployments should use database migrations.
+
+## AI Usage
+
+The conversational agent uses LangGraph and Gemini 2.5 Flash. LangChain MCP adapters connect the agent to the remote MCP server.
+
+AI interprets natural-language requests and coordinates tool calls. Restaurant availability, menu information, prices, cart operations and order state are retrieved from application services.
+
+## Repository
+
+https://github.com/Sameer12062003/Twiggy-Genie

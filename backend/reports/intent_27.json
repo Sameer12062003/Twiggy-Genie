@@ -1,0 +1,169 @@
+{
+  "intent_id": 27,
+  "request": "a dessert under 150",
+  "profile": {
+    "diet": "veg",
+    "allergens": [
+      "tree_nut"
+    ],
+    "city": "Delhi"
+  },
+  "expected": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Delhi",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true,
+        "cuisine": "dessert",
+        "max_price": 150
+      },
+      "output": {
+        "city": "Delhi",
+        "count": 3,
+        "restaurants": [
+          {
+            "id": "R111",
+            "name": "Sweet Co 111",
+            "cuisine": "Desserts",
+            "rating": 3.9,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2753",
+                "name": "Gulab Jamun",
+                "price": 100.0,
+                "rating": 3.4,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2759",
+                "name": "Fruit Custard (Large)",
+                "price": 100.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2763",
+                "name": "Peanut Chikki (Large)",
+                "price": 100.0,
+                "rating": 3.2,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2764",
+                "name": "Fruit Custard (Large)",
+                "price": 100.0,
+                "rating": 3.2,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2773",
+                "name": "Gulab Jamun (Combo)",
+                "price": 100.0,
+                "rating": 4.9,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R087",
+            "name": "Dosa Co 87",
+            "cuisine": "Desserts",
+            "rating": 3.5,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2158",
+                "name": "Gulab Jamun (Large)",
+                "price": 100.0,
+                "rating": 3.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2161",
+                "name": "Peanut Chikki (Special)",
+                "price": 100.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2163",
+                "name": "Gulab Jamun (Special)",
+                "price": 100.0,
+                "rating": 4.0,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2165",
+                "name": "Peanut Chikki (Special)",
+                "price": 100.0,
+                "rating": 4.1,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2173",
+                "name": "Gulab Jamun (Large)",
+                "price": 100.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              }
+            ]
+          },
+          {
+            "id": "R063",
+            "name": "Tiffin Darbar 63",
+            "cuisine": "Desserts",
+            "rating": 3.3,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D1551",
+                "name": "Fruit Custard",
+                "price": 124.0,
+                "rating": 3.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1573",
+                "name": "Fruit Custard (Special)",
+                "price": 124.0,
+                "rating": 3.3,
+                "prep_minutes": 15
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "response": "Here are some desserts under ₹150 available in Delhi:\n\n**Sweet Co 111** (Rating: 3.9/5, ETA: 21 mins)\n1. Gulab Jamun\n   Dish ID: D2753\n   Price: ₹100\n   Preparation time: 30 minutes\n   Rating: 3.4/5\n\n2. Fruit Custard (Large)\n   Dish ID: D2759\n   Price: ₹100\n   Preparation time: 18 minutes\n   Rating: 4.3/5\n\n3. Gulab Jamun (Combo)\n   Dish ID: D2773\n   Price: ₹100\n   Preparation time: 30 minutes\n   Rating: 4.9/5\n\n**Dosa Co 87** (Rating: 3.5/5, ETA: 21 mins)\n1. Gulab Jamun (Large)\n   Dish ID: D2158\n   Price: ₹100\n   Preparation time: 20 minutes\n   Rating: 3.7/5\n\n2. Gulab Jamun (Special)\n   Dish ID: D2163\n   Price: ₹100\n   Preparation time: 15 minutes\n   Rating: 4.0/5\n\n3. Gulab Jamun (Large)\n   Dish ID: D2173\n   Price: ₹100\n   Preparation time: 18 minutes\n   Rating: 4.3/5\n\n**Tiffin Darbar 63** (Rating: 3.3/5, ETA: 24 mins)\n1. Fruit Custard\n   Dish ID: D1551\n   Price: ₹124\n   Preparation time: 25 minutes\n   Rating: 3.3/5\n\n2. Fruit Custard (Special)\n   Dish ID: D1573\n   Price: ₹124\n   Preparation time: 15 minutes\n   Rating: 3.3/5\n\n*(Note: Peanut Chikki options have been excluded due to your peanut/tree nut allergy preferences.)*\n\nWould you like to add any of these to your cart?",
+  "latency_seconds": 8.103,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 12,
+  "missing_dish_ids": [],
+  "budget_compliance": true,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": true,
+  "checked_recommendations": 8,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": []
+}

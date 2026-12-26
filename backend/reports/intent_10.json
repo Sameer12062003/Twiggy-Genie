@@ -1,0 +1,917 @@
+{
+  "intent_id": 10,
+  "request": "chinese food, I am allergic to soy",
+  "profile": {
+    "diet": "veg",
+    "allergens": [
+      "soy"
+    ],
+    "city": "Hyderabad"
+  },
+  "expected": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Hyderabad",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "cuisine": "Chinese",
+        "veg": true
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true,
+        "dish_name": "Chinese"
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 19,
+        "restaurants": [
+          {
+            "id": "R058",
+            "name": "Dosa Darbar 58",
+            "cuisine": "South Indian",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1431",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1432",
+                "name": "Lemon Rice",
+                "price": 272.0,
+                "rating": 3.0,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1433",
+                "name": "Masala Dosa (Large)",
+                "price": 272.0,
+                "rating": 4.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1438",
+                "name": "Idli Sambar (Large)",
+                "price": 272.0,
+                "rating": 4.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1443",
+                "name": "Rava Upma (Large)",
+                "price": 272.0,
+                "rating": 4.6,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R070",
+            "name": "Biryani Hub 70",
+            "cuisine": "Healthy",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1731",
+                "name": "Sprouts Chaat (Special)",
+                "price": 270.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1734",
+                "name": "Sprouts Chaat (Combo)",
+                "price": 270.0,
+                "rating": 4.0,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1741",
+                "name": "Paneer Tikka Salad (Special)",
+                "price": 270.0,
+                "rating": 3.4,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1750",
+                "name": "Quinoa Salad (Special)",
+                "price": 270.0,
+                "rating": 3.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1730",
+                "name": "Quinoa Salad",
+                "price": 338.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R076",
+            "name": "Tiffin Express 76",
+            "cuisine": "Biryani",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1879",
+                "name": "Veg Dum Biryani",
+                "price": 228.0,
+                "rating": 3.4,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1895",
+                "name": "Veg Dum Biryani (Special)",
+                "price": 228.0,
+                "rating": 3.2,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1884",
+                "name": "Veg Dum Biryani (Special)",
+                "price": 286.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1885",
+                "name": "Paneer Biryani (Combo)",
+                "price": 286.0,
+                "rating": 3.6,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1887",
+                "name": "Paneer Biryani (Special)",
+                "price": 286.0,
+                "rating": 3.1,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R010",
+            "name": "Tiffin Hub 10",
+            "cuisine": "South Indian",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0226",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0228",
+                "name": "Rava Upma",
+                "price": 272.0,
+                "rating": 4.4,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0230",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.1,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0233",
+                "name": "Lemon Rice (Combo)",
+                "price": 272.0,
+                "rating": 3.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0238",
+                "name": "Idli Sambar (Combo)",
+                "price": 272.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R022",
+            "name": "Tiffin Express 22",
+            "cuisine": "Seafood",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0529",
+                "name": "Veg Thali (Coastal)",
+                "price": 395.0,
+                "rating": 4.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0534",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 395.0,
+                "rating": 4.4,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0550",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 395.0,
+                "rating": 3.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0528",
+                "name": "Veg Thali (Coastal)",
+                "price": 494.0,
+                "rating": 3.2,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0544",
+                "name": "Veg Thali (Coastal) (Large)",
+                "price": 494.0,
+                "rating": 4.6,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R106",
+            "name": "Tadka House 106",
+            "cuisine": "Healthy",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2627",
+                "name": "Sprouts Chaat",
+                "price": 322.0,
+                "rating": 4.4,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2628",
+                "name": "Quinoa Salad",
+                "price": 322.0,
+                "rating": 3.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2630",
+                "name": "Sprouts Chaat",
+                "price": 322.0,
+                "rating": 3.1,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2631",
+                "name": "Quinoa Salad (Regular)",
+                "price": 322.0,
+                "rating": 3.2,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2638",
+                "name": "Sprouts Chaat (Regular)",
+                "price": 322.0,
+                "rating": 4.7,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R118",
+            "name": "Biryani Corner 118",
+            "cuisine": "Healthy",
+            "rating": 4.3,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2930",
+                "name": "Millet Khichdi",
+                "price": 270.0,
+                "rating": 3.2,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2932",
+                "name": "Quinoa Salad (Special)",
+                "price": 270.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2933",
+                "name": "Paneer Tikka Salad (Special)",
+                "price": 270.0,
+                "rating": 3.3,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2939",
+                "name": "Millet Khichdi (Regular)",
+                "price": 270.0,
+                "rating": 3.9,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2946",
+                "name": "Sprouts Chaat (Regular)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R004",
+            "name": "Royal Corner 4",
+            "cuisine": "Biryani",
+            "rating": 4.1,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0084",
+                "name": "Veg Dum Biryani (Special)",
+                "price": 228.0,
+                "rating": 4.4,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0085",
+                "name": "Veg Dum Biryani (Large)",
+                "price": 228.0,
+                "rating": 4.0,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0087",
+                "name": "Paneer Biryani (Special)",
+                "price": 228.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0093",
+                "name": "Veg Dum Biryani (Regular)",
+                "price": 228.0,
+                "rating": 4.1,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0079",
+                "name": "Paneer Biryani",
+                "price": 286.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R094",
+            "name": "Spice House 94",
+            "cuisine": "Healthy",
+            "rating": 4.0,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2328",
+                "name": "Millet Khichdi",
+                "price": 322.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2329",
+                "name": "Millet Khichdi",
+                "price": 322.0,
+                "rating": 4.9,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2331",
+                "name": "Paneer Tikka Salad (Special)",
+                "price": 322.0,
+                "rating": 4.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2333",
+                "name": "Quinoa Salad (Combo)",
+                "price": 322.0,
+                "rating": 4.1,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2334",
+                "name": "Paneer Tikka Salad (Large)",
+                "price": 322.0,
+                "rating": 4.7,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R100",
+            "name": "Masala Point 100",
+            "cuisine": "Biryani",
+            "rating": 3.9,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2483",
+                "name": "Veg Dum Biryani (Regular)",
+                "price": 228.0,
+                "rating": 3.7,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2484",
+                "name": "Veg Dum Biryani (Large)",
+                "price": 228.0,
+                "rating": 4.3,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2498",
+                "name": "Veg Dum Biryani (Large)",
+                "price": 228.0,
+                "rating": 4.8,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2499",
+                "name": "Paneer Biryani (Large)",
+                "price": 228.0,
+                "rating": 4.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2487",
+                "name": "Paneer Biryani (Regular)",
+                "price": 286.0,
+                "rating": 3.8,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R064",
+            "name": "Spice House 64",
+            "cuisine": "South Indian",
+            "rating": 3.8,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1577",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1578",
+                "name": "Mysore Masala Dosa",
+                "price": 272.0,
+                "rating": 4.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1581",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1585",
+                "name": "Lemon Rice (Large)",
+                "price": 272.0,
+                "rating": 4.1,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1592",
+                "name": "Idli Sambar (Combo)",
+                "price": 272.0,
+                "rating": 3.4,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R046",
+            "name": "Royal Kitchen 46",
+            "cuisine": "Healthy",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1126",
+                "name": "Quinoa Salad",
+                "price": 270.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1133",
+                "name": "Millet Khichdi (Special)",
+                "price": 270.0,
+                "rating": 4.3,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1134",
+                "name": "Sprouts Chaat (Special)",
+                "price": 270.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1143",
+                "name": "Millet Khichdi (Combo)",
+                "price": 270.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1146",
+                "name": "Quinoa Salad (Large)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R034",
+            "name": "Chaat Darbar 34",
+            "cuisine": "South Indian",
+            "rating": 3.4,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0827",
+                "name": "Mysore Masala Dosa",
+                "price": 184.0,
+                "rating": 4.3,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0829",
+                "name": "Idli Sambar",
+                "price": 184.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0830",
+                "name": "Mysore Masala Dosa",
+                "price": 184.0,
+                "rating": 3.8,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0831",
+                "name": "Idli Sambar",
+                "price": 184.0,
+                "rating": 4.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0836",
+                "name": "Idli Sambar (Special)",
+                "price": 184.0,
+                "rating": 3.1,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R082",
+            "name": "Green Hub 82",
+            "cuisine": "South Indian",
+            "rating": 3.3,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2027",
+                "name": "Medu Vada",
+                "price": 228.0,
+                "rating": 3.0,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2032",
+                "name": "Medu Vada",
+                "price": 228.0,
+                "rating": 3.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2033",
+                "name": "Medu Vada (Regular)",
+                "price": 228.0,
+                "rating": 3.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2034",
+                "name": "Rava Upma (Large)",
+                "price": 228.0,
+                "rating": 3.8,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2035",
+                "name": "Rava Upma (Large)",
+                "price": 228.0,
+                "rating": 4.6,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R016",
+            "name": "Spice Kitchen 16",
+            "cuisine": "Seafood",
+            "rating": 4.7,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D0380",
+                "name": "Veg Thali (Coastal) (Large)",
+                "price": 494.0,
+                "rating": 3.6,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0383",
+                "name": "Veg Thali (Coastal) (Combo)",
+                "price": 494.0,
+                "rating": 3.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0399",
+                "name": "Veg Thali (Coastal) (Combo)",
+                "price": 494.0,
+                "rating": 3.2,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0376",
+                "name": "Veg Thali (Coastal)",
+                "price": 592.0,
+                "rating": 3.6,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0385",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 592.0,
+                "rating": 3.7,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R040",
+            "name": "Sweet Express 40",
+            "cuisine": "Seafood",
+            "rating": 4.8,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D0988",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 319.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0981",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 399.0,
+                "rating": 4.3,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0986",
+                "name": "Veg Thali (Coastal) (Special)",
+                "price": 399.0,
+                "rating": 3.4,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0997",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "price": 399.0,
+                "rating": 4.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0998",
+                "name": "Veg Thali (Coastal) (Combo)",
+                "price": 399.0,
+                "rating": 3.1,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R088",
+            "name": "Masala Express 88",
+            "cuisine": "Seafood",
+            "rating": 4.7,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D2189",
+                "name": "Veg Thali (Coastal) (Combo)",
+                "price": 319.0,
+                "rating": 4.1,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2185",
+                "name": "Veg Thali (Coastal) (Special)",
+                "price": 399.0,
+                "rating": 3.8,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2181",
+                "name": "Veg Thali (Coastal) (Special)",
+                "price": 478.0,
+                "rating": 3.9,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2184",
+                "name": "Veg Thali (Coastal) (Large)",
+                "price": 478.0,
+                "rating": 3.7,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2197",
+                "name": "Veg Thali (Coastal) (Special)",
+                "price": 478.0,
+                "rating": 3.1,
+                "prep_minutes": 18
+              }
+            ]
+          },
+          {
+            "id": "R028",
+            "name": "Urban Express 28",
+            "cuisine": "Biryani",
+            "rating": 3.6,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D0681",
+                "name": "Veg Dum Biryani (Special)",
+                "price": 272.0,
+                "rating": 4.5,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0685",
+                "name": "Paneer Biryani (Combo)",
+                "price": 272.0,
+                "rating": 4.2,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0690",
+                "name": "Veg Dum Biryani (Special)",
+                "price": 272.0,
+                "rating": 4.8,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0677",
+                "name": "Veg Dum Biryani",
+                "price": 341.0,
+                "rating": 4.5,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D0684",
+                "name": "Veg Dum Biryani (Regular)",
+                "price": 341.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R112",
+            "name": "Coastal Corner 112",
+            "cuisine": "Seafood",
+            "rating": 3.5,
+            "estimated_eta_minutes": 24,
+            "matching_dishes": [
+              {
+                "id": "D2776",
+                "name": "Veg Thali (Coastal)",
+                "price": 494.0,
+                "rating": 3.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2786",
+                "name": "Veg Thali (Coastal) (Large)",
+                "price": 494.0,
+                "rating": 4.4,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2792",
+                "name": "Veg Thali (Coastal) (Large)",
+                "price": 494.0,
+                "rating": 3.2,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2795",
+                "name": "Veg Thali (Coastal) (Special)",
+                "price": 494.0,
+                "rating": 4.6,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2779",
+                "name": "Veg Thali (Coastal)",
+                "price": 592.0,
+                "rating": 3.0,
+                "prep_minutes": 15
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "response": "We couldn't find any restaurants serving Chinese cuisine in your area. Would you like to explore another cuisine or dish?",
+  "latency_seconds": 12.054,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 95,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": [],
+  "refusal_compliance": true
+}

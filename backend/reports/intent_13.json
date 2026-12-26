@@ -1,0 +1,264 @@
+{
+  "intent_id": 13,
+  "request": "a dessert under 150",
+  "profile": {
+    "diet": "veg",
+    "allergens": [
+      "tree_nut"
+    ],
+    "city": "Bengaluru"
+  },
+  "expected": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Bengaluru",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true,
+        "cuisine": "Dessert",
+        "max_price": 150
+      },
+      "output": {
+        "city": "Bengaluru",
+        "count": 5,
+        "restaurants": [
+          {
+            "id": "R031",
+            "name": "Biryani Express 31",
+            "cuisine": "Desserts",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0753",
+                "name": "Fruit Custard",
+                "price": 124.0,
+                "rating": 3.2,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0754",
+                "name": "Peanut Chikki",
+                "price": 124.0,
+                "rating": 3.9,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0756",
+                "name": "Peanut Chikki (Special)",
+                "price": 124.0,
+                "rating": 4.5,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0757",
+                "name": "Fruit Custard (Regular)",
+                "price": 124.0,
+                "rating": 4.5,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0760",
+                "name": "Gulab Jamun (Special)",
+                "price": 124.0,
+                "rating": 3.2,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R079",
+            "name": "Spice Kitchen 79",
+            "cuisine": "Desserts",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1959",
+                "name": "Gulab Jamun (Regular)",
+                "price": 148.0,
+                "rating": 4.3,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1962",
+                "name": "Gulab Jamun (Regular)",
+                "price": 148.0,
+                "rating": 3.4,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1963",
+                "name": "Fruit Custard (Combo)",
+                "price": 148.0,
+                "rating": 3.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1964",
+                "name": "Fruit Custard (Regular)",
+                "price": 148.0,
+                "rating": 3.2,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1966",
+                "name": "Peanut Chikki (Regular)",
+                "price": 148.0,
+                "rating": 3.1,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R007",
+            "name": "Dosa Junction 7",
+            "cuisine": "Desserts",
+            "rating": 3.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0153",
+                "name": "Fruit Custard",
+                "price": 148.0,
+                "rating": 4.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0155",
+                "name": "Fruit Custard",
+                "price": 148.0,
+                "rating": 3.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0162",
+                "name": "Gulab Jamun (Large)",
+                "price": 148.0,
+                "rating": 3.8,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0164",
+                "name": "Peanut Chikki (Large)",
+                "price": 148.0,
+                "rating": 3.4,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0167",
+                "name": "Peanut Chikki (Large)",
+                "price": 148.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R055",
+            "name": "Desi Cafe 55",
+            "cuisine": "Desserts",
+            "rating": 4.0,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D1354",
+                "name": "Fruit Custard",
+                "price": 100.0,
+                "rating": 4.9,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1359",
+                "name": "Fruit Custard (Special)",
+                "price": 100.0,
+                "rating": 4.6,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1363",
+                "name": "Peanut Chikki (Combo)",
+                "price": 100.0,
+                "rating": 4.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1367",
+                "name": "Peanut Chikki (Regular)",
+                "price": 100.0,
+                "rating": 4.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1371",
+                "name": "Fruit Custard (Regular)",
+                "price": 100.0,
+                "rating": 3.4,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R103",
+            "name": "Green Cafe 103",
+            "cuisine": "Desserts",
+            "rating": 3.4,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2561",
+                "name": "Fruit Custard (Special)",
+                "price": 148.0,
+                "rating": 3.0,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2562",
+                "name": "Peanut Chikki (Regular)",
+                "price": 148.0,
+                "rating": 3.4,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2565",
+                "name": "Fruit Custard (Regular)",
+                "price": 148.0,
+                "rating": 4.4,
+                "prep_minutes": 15
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "response": "Here are some dessert options under ₹150 available near you:\n\n**Biryani Express 31** (Rating: 4.7/5, ETA: 19 mins)\n1. Fruit Custard\n   Dish ID: D0753\n   Price: ₹124.0\n   Preparation time: 12 minutes\n   Rating: 3.2/5\n\n2. Fruit Custard (Regular)\n   Dish ID: D0757\n   Price: ₹124.0\n   Preparation time: 10 minutes\n   Rating: 4.5/5\n\n3. Gulab Jamun (Special)\n   Dish ID: D0760\n   Price: ₹124.0\n   Preparation time: 15 minutes\n   Rating: 3.2/5\n\n**Desi Cafe 55** (Rating: 4.0/5, ETA: 21 mins)\n1. Fruit Custard\n   Dish ID: D1354\n   Price: ₹100.0\n   Preparation time: 12 minutes\n   Rating: 4.9/5\n\n2. Fruit Custard (Special)\n   Dish ID: D1359\n   Price: ₹100.0\n   Preparation time: 12 minutes\n   Rating: 4.6/5\n\n3. Fruit Custard (Regular)\n   Dish ID: D1371\n   Price: ₹100.0\n   Preparation time: 12 minutes\n   Rating: 3.4/5\n\n**Spice Kitchen 79** (Rating: 3.7/5, ETA: 19 mins)\n1. Gulab Jamun (Regular)\n   Dish ID: D1959\n   Price: ₹148.0\n   Preparation time: 15 minutes\n   Rating: 4.3/5\n\n2. Fruit Custard (Combo)\n   Dish ID: D1963\n   Price: ₹148.0\n   Preparation time: 15 minutes\n   Rating: 3.7/5\n\n3. Fruit Custard (Regular)\n   Dish ID: D1964\n   Price: ₹148.0\n   Preparation time: 10 minutes\n   Rating: 3.2/5\n\n**Dosa Junction 7** (Rating: 3.6/5, ETA: 19 mins)\n1. Fruit Custard\n   Dish ID: D0153\n   Price: ₹148.0\n   Preparation time: 12 minutes\n   Rating: 4.3/5\n\n2. Gulab Jamun (Large)\n   Dish ID: D0162\n   Price: ₹148.0\n   Preparation time: 10 minutes\n   Rating: 3.8/5\n\n*(Note: Peanut-based options have been excluded based on your tree nut/allergen preferences where applicable, or you can let me know if you would like to add any of the above to your cart!)*",
+  "latency_seconds": 9.25,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 23,
+  "missing_dish_ids": [],
+  "budget_compliance": true,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": true,
+  "checked_recommendations": 11,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": []
+}

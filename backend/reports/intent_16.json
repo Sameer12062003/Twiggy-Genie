@@ -1,0 +1,496 @@
+{
+  "intent_id": 16,
+  "request": "jain food, gluten free",
+  "profile": {
+    "diet": "jain",
+    "allergens": [
+      "gluten"
+    ],
+    "city": "Hyderabad"
+  },
+  "expected": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Hyderabad",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true
+      },
+      "output": {
+        "city": "Hyderabad",
+        "count": 10,
+        "restaurants": [
+          {
+            "id": "R058",
+            "name": "Dosa Darbar 58",
+            "cuisine": "South Indian",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1431",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1432",
+                "name": "Lemon Rice",
+                "price": 272.0,
+                "rating": 3.0,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1438",
+                "name": "Idli Sambar (Large)",
+                "price": 272.0,
+                "rating": 4.9,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1439",
+                "name": "Medu Vada (Large)",
+                "price": 341.0,
+                "rating": 4.0,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1450",
+                "name": "Idli Sambar (Combo)",
+                "price": 341.0,
+                "rating": 4.2,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R070",
+            "name": "Biryani Hub 70",
+            "cuisine": "Healthy",
+            "rating": 4.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1731",
+                "name": "Sprouts Chaat (Special)",
+                "price": 270.0,
+                "rating": 4.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1734",
+                "name": "Sprouts Chaat (Combo)",
+                "price": 270.0,
+                "rating": 4.0,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1750",
+                "name": "Quinoa Salad (Special)",
+                "price": 270.0,
+                "rating": 3.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1730",
+                "name": "Quinoa Salad",
+                "price": 338.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1733",
+                "name": "Millet Khichdi (Large)",
+                "price": 338.0,
+                "rating": 4.0,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R010",
+            "name": "Tiffin Hub 10",
+            "cuisine": "South Indian",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0226",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0230",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.1,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0233",
+                "name": "Lemon Rice (Combo)",
+                "price": 272.0,
+                "rating": 3.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0238",
+                "name": "Idli Sambar (Combo)",
+                "price": 272.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0232",
+                "name": "Medu Vada",
+                "price": 341.0,
+                "rating": 4.0,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R106",
+            "name": "Tadka House 106",
+            "cuisine": "Healthy",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2627",
+                "name": "Sprouts Chaat",
+                "price": 322.0,
+                "rating": 4.4,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2628",
+                "name": "Quinoa Salad",
+                "price": 322.0,
+                "rating": 3.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2630",
+                "name": "Sprouts Chaat",
+                "price": 322.0,
+                "rating": 3.1,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2631",
+                "name": "Quinoa Salad (Regular)",
+                "price": 322.0,
+                "rating": 3.2,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2638",
+                "name": "Sprouts Chaat (Regular)",
+                "price": 322.0,
+                "rating": 4.7,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R118",
+            "name": "Biryani Corner 118",
+            "cuisine": "Healthy",
+            "rating": 4.3,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2930",
+                "name": "Millet Khichdi",
+                "price": 270.0,
+                "rating": 3.2,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2932",
+                "name": "Quinoa Salad (Special)",
+                "price": 270.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2939",
+                "name": "Millet Khichdi (Regular)",
+                "price": 270.0,
+                "rating": 3.9,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2946",
+                "name": "Sprouts Chaat (Regular)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2948",
+                "name": "Millet Khichdi (Regular)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R094",
+            "name": "Spice House 94",
+            "cuisine": "Healthy",
+            "rating": 4.0,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2328",
+                "name": "Millet Khichdi",
+                "price": 322.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2329",
+                "name": "Millet Khichdi",
+                "price": 322.0,
+                "rating": 4.9,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2333",
+                "name": "Quinoa Salad (Combo)",
+                "price": 322.0,
+                "rating": 4.1,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2340",
+                "name": "Millet Khichdi (Large)",
+                "price": 322.0,
+                "rating": 3.9,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2345",
+                "name": "Quinoa Salad (Regular)",
+                "price": 322.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              }
+            ]
+          },
+          {
+            "id": "R064",
+            "name": "Spice House 64",
+            "cuisine": "South Indian",
+            "rating": 3.8,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1577",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1581",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1585",
+                "name": "Lemon Rice (Large)",
+                "price": 272.0,
+                "rating": 4.1,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1592",
+                "name": "Idli Sambar (Combo)",
+                "price": 272.0,
+                "rating": 3.4,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1599",
+                "name": "Medu Vada (Combo)",
+                "price": 272.0,
+                "rating": 4.2,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R046",
+            "name": "Royal Kitchen 46",
+            "cuisine": "Healthy",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1126",
+                "name": "Quinoa Salad",
+                "price": 270.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1133",
+                "name": "Millet Khichdi (Special)",
+                "price": 270.0,
+                "rating": 4.3,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1134",
+                "name": "Sprouts Chaat (Special)",
+                "price": 270.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1143",
+                "name": "Millet Khichdi (Combo)",
+                "price": 270.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1146",
+                "name": "Quinoa Salad (Large)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R034",
+            "name": "Chaat Darbar 34",
+            "cuisine": "South Indian",
+            "rating": 3.4,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0829",
+                "name": "Idli Sambar",
+                "price": 184.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0831",
+                "name": "Idli Sambar",
+                "price": 184.0,
+                "rating": 4.7,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0836",
+                "name": "Idli Sambar (Special)",
+                "price": 184.0,
+                "rating": 3.1,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0846",
+                "name": "Lemon Rice (Special)",
+                "price": 184.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0833",
+                "name": "Medu Vada (Large)",
+                "price": 231.0,
+                "rating": 3.8,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R082",
+            "name": "Green Hub 82",
+            "cuisine": "South Indian",
+            "rating": 3.3,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2027",
+                "name": "Medu Vada",
+                "price": 228.0,
+                "rating": 3.0,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2032",
+                "name": "Medu Vada",
+                "price": 228.0,
+                "rating": 3.2,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D2033",
+                "name": "Medu Vada (Regular)",
+                "price": 228.0,
+                "rating": 3.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2039",
+                "name": "Lemon Rice (Combo)",
+                "price": 228.0,
+                "rating": 4.8,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2041",
+                "name": "Idli Sambar (Large)",
+                "price": 228.0,
+                "rating": 4.7,
+                "prep_minutes": 25
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "response": "We found several restaurants in Hyderabad offering vegetarian dishes within your budget of ₹500 that fit your profile preferences. \n\nHere are a few options:\n\n1. **Dosa Darbar 58** (South Indian • Rating: 4.7/5)\n   - Idli Sambar (Large) — ₹272 (Prep: 25 mins, Rating: 4.9/5)\n   - Medu Vada — ₹272 (Prep: 15 mins, Rating: 3.5/5)\n   - Lemon Rice — ₹272 (Prep: 18 mins, Rating: 3.0/5)\n\n2. **Biryani Hub 70** (Healthy • Rating: 4.7/5)\n   - Sprouts Chaat (Special) — ₹270 (Prep: 18 mins, Rating: 4.3/5)\n   - Quinoa Salad (Special) — ₹270 (Prep: 20 mins, Rating: 3.5/5)\n   - Millet Khichdi (Large) — ₹338 (Prep: 15 mins, Rating: 4.0/5)\n\n3. **Tiffin Hub 10** (South Indian • Rating: 4.6/5)\n   - Idli Sambar (Combo) — ₹272 (Prep: 10 mins, Rating: 4.7/5)\n   - Medu Vada — ₹272 (Prep: 12 mins, Rating: 3.5/5)\n   - Lemon Rice (Combo) — ₹272 (Prep: 10 mins, Rating: 3.6/5)\n\nWould you like to view the full menu of any of these restaurants or search for a specific dish?",
+  "latency_seconds": 6.585,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 50,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": []
+}

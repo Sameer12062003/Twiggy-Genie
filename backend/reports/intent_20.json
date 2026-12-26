@@ -1,0 +1,202 @@
+{
+  "intent_id": 20,
+  "request": "a dessert under 150",
+  "profile": {
+    "diet": "veg",
+    "allergens": [
+      "tree_nut"
+    ],
+    "city": "Mumbai"
+  },
+  "expected": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Mumbai",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "city": "Mumbai",
+        "veg": true,
+        "max_price": 150
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 2,
+        "restaurants": [
+          {
+            "id": "R050",
+            "name": "Spice Point 50",
+            "cuisine": "Street Food",
+            "rating": 4.4,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1226",
+                "name": "Pav Bhaji",
+                "price": 136.0,
+                "rating": 4.5,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1227",
+                "name": "Pani Puri",
+                "price": 136.0,
+                "rating": 3.2,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1228",
+                "name": "Pani Puri",
+                "price": 136.0,
+                "rating": 4.8,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1231",
+                "name": "Bhel Puri",
+                "price": 136.0,
+                "rating": 3.8,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1232",
+                "name": "Bhel Puri (Large)",
+                "price": 136.0,
+                "rating": 3.9,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R008",
+            "name": "Dosa Cafe 8",
+            "cuisine": "Street Food",
+            "rating": 4.2,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0178",
+                "name": "Bhel Puri",
+                "price": 114.0,
+                "rating": 3.6,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0195",
+                "name": "Vada Pav (Regular)",
+                "price": 114.0,
+                "rating": 3.2,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0176",
+                "name": "Bhel Puri",
+                "price": 143.0,
+                "rating": 3.6,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0179",
+                "name": "Dabeli",
+                "price": 143.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0180",
+                "name": "Dabeli",
+                "price": 143.0,
+                "rating": 3.2,
+                "prep_minutes": 30
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "max_price": 150,
+        "veg": true,
+        "cuisine": "Dessert",
+        "city": "Mumbai"
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "city": "Mumbai",
+        "max_price": 150,
+        "dish_name": "dessert",
+        "veg": true
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true,
+        "city": "Mumbai",
+        "dish_name": "ice cream",
+        "max_price": 150
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "city": "Mumbai",
+        "max_price": 150,
+        "veg": true,
+        "dish_name": "gulab jamun"
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 0,
+        "restaurants": []
+      }
+    }
+  ],
+  "response": "I couldn't find any specific dessert options under ₹150 in Mumbai at the moment. Would you like to explore other snacks or dishes under ₹150 instead?",
+  "latency_seconds": 15.217,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 10,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": []
+}

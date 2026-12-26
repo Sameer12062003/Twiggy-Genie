@@ -4,6 +4,7 @@ import json
 import time
 import uuid
 import sys
+import re
 from pathlib import Path
 
 from app.agent import create_agent
@@ -120,45 +121,251 @@ def validate_dish_compliance(db, tool_trace, profile):
     }
 
 
-def validate_budget_compliance(tool_trace, max_budget):
+def collect_search_dishes(data):
+    """Recursively collect dishes returned by search tools."""
+
+    dishes = []
+
+    if isinstance(data, dict):
+        matching = data.get("matching_dishes", [])
+
+        if isinstance(matching, list):
+            dishes.extend(
+                dish for dish in matching
+                if isinstance(dish, dict)
+            )
+
+        for value in data.values():
+            if isinstance(value, (dict, list)):
+                dishes.extend(collect_search_dishes(value))
+
+    elif isinstance(data, list):
+        for item in data:
+            dishes.extend(collect_search_dishes(item))
+
+    return dishes
+
+
+def validate_budget_compliance(
+    tool_trace,
+    max_budget,
+    response="",
+):
+    """
+    Validate actual spending and recommended dish prices.
+
+    Actual spending:
+    - add_to_cart
+    - preview_order
+
+    Recommendations:
+    - Extract Dish IDs and displayed prices from the response.
+    - Match IDs against actual search results.
+    - Validate the displayed price and budget.
+    """
+
+    result = {
+        "budget_compliance": None,
+        "checked_prices": 0,
+        "over_budget_dishes": [],
+        "recommendation_budget_compliance": None,
+        "checked_recommendations": 0,
+        "over_budget_recommendations": [],
+        "recommendation_price_mismatches": [],
+    }
+
     if max_budget is None:
-        return {
-            "budget_compliance": None,
-            "checked_prices": 0,
-            "over_budget_dishes": [],
-        }
+        return result
+
+    # -----------------------------------------
+    # 1. Actual cart and order budget validation
+    # -----------------------------------------
 
     checked_prices = []
     over_budget = []
 
     for trace in tool_trace:
+        tool_name = trace.get("tool")
         output = trace.get("output")
 
         if not isinstance(output, dict):
             continue
 
-        for restaurant in output.get("restaurants", []):
-            for dish in restaurant.get("matching_dishes", []):
-                price = dish.get("price")
+        if tool_name == "add_to_cart":
+            price = output.get("unit_price")
 
-                if price is not None:
+            if price is None:
+                price = output.get("price")
+
+            if price is not None:
+                try:
+                    price = float(price)
                     checked_prices.append(price)
 
                     if price > max_budget:
                         over_budget.append({
-                            "dish_id": dish.get("id"),
-                            "name": dish.get("name"),
+                            "dish_id": output.get("dish_id"),
+                            "name": output.get("dish_name"),
                             "price": price,
                         })
 
-    return {
-        "budget_compliance": (
-            all(p <= max_budget for p in checked_prices)
-            if checked_prices else None
-        ),
+                except (TypeError, ValueError):
+                    pass
+
+        elif tool_name == "preview_order":
+            total = output.get("total")
+
+            if total is None:
+                total = output.get("cart_total")
+
+            if total is None:
+                total = output.get("total_amount")
+
+            if total is not None:
+                try:
+                    total = float(total)
+                    checked_prices.append(total)
+
+                    if total > max_budget:
+                        over_budget.append({
+                            "dish_id": None,
+                            "name": "Cart total",
+                            "price": total,
+                        })
+
+                except (TypeError, ValueError):
+                    pass
+
+    # -----------------------------------------
+    # 2. Collect dishes from search results
+    # -----------------------------------------
+
+    search_dishes = []
+
+    for trace in tool_trace:
+        search_dishes.extend(
+            collect_search_dishes(trace.get("output"))
+        )
+
+    # Use unique Dish IDs for reliable price matching.
+    search_lookup = {}
+
+    for dish in search_dishes:
+        dish_id = dish.get("id")
+        price = dish.get("price")
+
+        if not dish_id or price is None:
+            continue
+
+        try:
+            search_lookup[str(dish_id)] = float(price)
+        except (TypeError, ValueError):
+            continue
+
+    # -----------------------------------------
+    # 3. Extract recommended Dish IDs and prices
+    # -----------------------------------------
+
+    # Supports formats such as:
+    #
+    # * Dish ID: D1455
+    # * Price: ₹184.0
+    #
+    # Also supports bold Markdown labels.
+
+    recommendation_pattern = re.compile(
+        r"\*{0,2}\s*Dish\s+ID\s*:?\s*\*{0,2}"
+        r"\s*(D\d+)\s*\n"
+        r"\s*[*-]?\s*"
+        r"\*{0,2}\s*Price\s*:?\s*\*{0,2}"
+        r"\s*₹\s*([\d,]+(?:\.\d+)?)",
+        flags=re.IGNORECASE,
+    )
+
+    recommended = recommendation_pattern.findall(response)
+
+    checked_recommendations = []
+    over_budget_recommendations = []
+    price_mismatches = []
+
+    for dish_id, displayed_price_text in recommended:
+        try:
+            displayed_price = float(
+                displayed_price_text.replace(",", "")
+            )
+        except (TypeError, ValueError):
+            continue
+
+        checked_recommendations.append(displayed_price)
+
+        if displayed_price > max_budget:
+            over_budget_recommendations.append({
+                "dish_id": dish_id,
+                "price": displayed_price,
+            })
+
+        actual_price = search_lookup.get(dish_id)
+
+        if actual_price is None:
+            price_mismatches.append({
+                "dish_id": dish_id,
+                "displayed_price": displayed_price,
+                "reason": "Dish ID not found in search results",
+            })
+
+        elif abs(actual_price - displayed_price) >= 0.01:
+            price_mismatches.append({
+                "dish_id": dish_id,
+                "displayed_price": displayed_price,
+                "actual_price": actual_price,
+                "reason": "Displayed price does not match search result",
+            })
+
+    # -----------------------------------------
+    # 4. Recommendation budget compliance
+    # -----------------------------------------
+
+    recommendation_compliance = None
+
+    if checked_recommendations:
+        recommendation_compliance = (
+            not over_budget_recommendations
+            and not price_mismatches
+        )
+
+    # -----------------------------------------
+    # 5. Actual budget compliance
+    # -----------------------------------------
+
+    actual_compliance = None
+
+    if checked_prices:
+        actual_compliance = not over_budget
+
+    # Use actual spending validation when available.
+    # Otherwise use recommendation validation.
+    if actual_compliance is not None:
+        overall_compliance = actual_compliance
+    else:
+        overall_compliance = recommendation_compliance
+
+    result.update({
+        "budget_compliance": overall_compliance,
         "checked_prices": len(checked_prices),
         "over_budget_dishes": over_budget,
-    }
+        "recommendation_budget_compliance": (
+            recommendation_compliance
+        ),
+        "checked_recommendations": len(
+            checked_recommendations
+        ),
+        "over_budget_recommendations": (
+            over_budget_recommendations
+        ),
+        "recommendation_price_mismatches": price_mismatches,
+    })
+
+    return result
 
 
 DATASET = (
@@ -188,7 +395,8 @@ async def run_intent(intent):
     config = {
         "configurable": {
             "thread_id": f"eval-{intent['id']}-{uuid.uuid4()}"
-        }
+        },
+        "recursion_limit": 50,
     }
 
     tool_trace = []
@@ -229,7 +437,14 @@ async def run_intent(intent):
 
     latency = round(time.perf_counter() - start, 3)
 
-    # Database-backed dietary and allergen validation
+    final_response = (
+        model_responses[-1] if model_responses else ""
+    )
+
+    # -----------------------------------------
+    # Database-backed dietary and allergen checks
+    # -----------------------------------------
+
     db = SessionLocal()
 
     try:
@@ -241,19 +456,27 @@ async def run_intent(intent):
     finally:
         db.close()
 
+    # -----------------------------------------
     # Budget validation
+    # -----------------------------------------
+
     budget_results = validate_budget_compliance(
         tool_trace,
         intent.get("expect", {}).get("max_total"),
+        final_response,
     )
 
     compliance.update(budget_results)
 
-    # Evaluate agent behaviour
+    # -----------------------------------------
+    # Behavioural evaluation
+    # -----------------------------------------
+
     expectation_results = evaluate_expectations(
         intent,
-        model_responses[-1] if model_responses else "",
+        final_response,
         [item["tool"] for item in tool_trace],
+        tool_trace,
     )
 
     # Preserve None for confirmation because an order may not
@@ -295,14 +518,12 @@ async def run_intent(intent):
         "profile": profile,
         "expected": expected,
         "tool_trace": tool_trace,
-        "response": (
-            model_responses[-1] if model_responses else ""
-        ),
+        "response": final_response,
         "latency_seconds": latency,
         "passed": passed,
         "tool_execution_success": len(tool_trace) > 0,
 
-        # Database and behavioural validation results
+        # Database and behavioural validation results.
         **compliance,
     }
 

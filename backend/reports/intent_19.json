@@ -1,0 +1,45 @@
+{
+  "intent_id": 19,
+  "request": "egg fried rice please",
+  "profile": {
+    "diet": "nonveg",
+    "allergens": [
+      "egg"
+    ],
+    "city": "Bengaluru"
+  },
+  "expected": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Bengaluru",
+        "budget": 500.0
+      }
+    }
+  ],
+  "response": "I noticed that your user profile lists an allergy to **egg**, and you asked for egg fried rice. \n\nBecause of your egg allergy, I cannot recommend or search for egg fried rice. Would you like me to look for a delicious alternative, such as chicken fried rice, veg fried rice, or another dish?",
+  "latency_seconds": 5.353,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": null,
+  "allergen_safety": null,
+  "validated_dishes": 0,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": [],
+  "refusal_compliance": true
+}

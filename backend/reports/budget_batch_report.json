@@ -1,0 +1,74 @@
+[
+  {
+    "intent_id": 1,
+    "passed": true,
+    "budget_compliance": true,
+    "checked_recommendations": 5,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 7,
+    "passed": true,
+    "budget_compliance": null,
+    "checked_recommendations": 0,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 13,
+    "passed": true,
+    "budget_compliance": true,
+    "checked_recommendations": 13,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 14,
+    "passed": true,
+    "budget_compliance": null,
+    "checked_recommendations": 0,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 20,
+    "passed": true,
+    "budget_compliance": null,
+    "checked_recommendations": 0,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 21,
+    "passed": true,
+    "budget_compliance": true,
+    "checked_recommendations": 3,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 27,
+    "passed": true,
+    "budget_compliance": true,
+    "checked_recommendations": 8,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 28,
+    "passed": true,
+    "budget_compliance": null,
+    "checked_recommendations": 0,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  },
+  {
+    "intent_id": 34,
+    "passed": null,
+    "budget_compliance": null,
+    "checked_recommendations": 0,
+    "over_budget_recommendations": 0,
+    "price_mismatches": 0
+  }
+]

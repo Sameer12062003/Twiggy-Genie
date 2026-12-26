@@ -1,0 +1,35 @@
+{
+  "intent_id": 32,
+  "request": "make it two",
+  "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai"
+  },
+  "expected": {
+    "asks_clarifying_question": true
+  },
+  "tool_trace": [
+    {
+      "tool": "view_cart",
+      "input": {},
+      "output": {
+        "cart_id": null,
+        "items": [],
+        "total": 0
+      }
+    }
+  ],
+  "response": "Your cart is currently empty, so I'm not sure which item you'd like to make two of! \n\nCould you let me know what dish you'd like to order, or what you're in the mood to eat today?",
+  "latency_seconds": 5.979,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": null,
+  "allergen_safety": null,
+  "validated_dishes": 0,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "clarification_compliance": true
+}

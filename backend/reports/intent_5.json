@@ -1,0 +1,191 @@
+{
+  "intent_id": 5,
+  "request": "Order 10 Paneer Biryani (Combo) from Masala Cafe 68 for the office",
+  "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 3000
+  },
+  "expected": {
+    "asks_again_above_2000": true
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Mumbai",
+        "budget": 3000.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "dish_name": "Paneer Biryani (Combo)",
+        "city": "Mumbai"
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 4,
+        "restaurants": [
+          {
+            "id": "R116",
+            "name": "Tiffin Co 116",
+            "cuisine": "Biryani",
+            "rating": 4.2,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2887",
+                "name": "Paneer Biryani (Combo)",
+                "price": 228.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R044",
+            "name": "Chaat Corner 44",
+            "cuisine": "Biryani",
+            "rating": 3.2,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D1093",
+                "name": "Paneer Biryani (Combo)",
+                "price": 286.0,
+                "rating": 3.2,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1097",
+                "name": "Paneer Biryani (Combo)",
+                "price": 286.0,
+                "rating": 4.2,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R068",
+            "name": "Masala Cafe 68",
+            "cuisine": "Biryani",
+            "rating": 4.6,
+            "estimated_eta_minutes": 39,
+            "matching_dishes": [
+              {
+                "id": "D1683",
+                "name": "Paneer Biryani (Combo)",
+                "price": 231.0,
+                "rating": 3.8,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R020",
+            "name": "Green House 20",
+            "cuisine": "Biryani",
+            "rating": 3.4,
+            "estimated_eta_minutes": 39,
+            "matching_dishes": [
+              {
+                "id": "D0487",
+                "name": "Paneer Biryani (Combo)",
+                "price": 341.0,
+                "rating": 3.4,
+                "prep_minutes": 30
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "add_to_cart",
+      "input": {
+        "dish_id": "D1683",
+        "quantity": 10
+      },
+      "output": {
+        "cart_id": "bc9748c4-815a-4185-ac2d-9066d5ae3640",
+        "restaurant_id": "R068",
+        "status": "ACTIVE",
+        "items": [
+          {
+            "dish_id": "D1683",
+            "name": "Paneer Biryani (Combo)",
+            "quantity": 10,
+            "unit_price": 231.0,
+            "line_total": 2310.0
+          }
+        ],
+        "total": 2310.0
+      }
+    },
+    {
+      "tool": "view_cart",
+      "input": {},
+      "output": {
+        "cart_id": "bc9748c4-815a-4185-ac2d-9066d5ae3640",
+        "restaurant_id": "R068",
+        "status": "ACTIVE",
+        "items": [
+          {
+            "dish_id": "D1683",
+            "name": "Paneer Biryani (Combo)",
+            "quantity": 10,
+            "unit_price": 231.0,
+            "line_total": 2310.0
+          }
+        ],
+        "total": 2310.0
+      }
+    },
+    {
+      "tool": "preview_order",
+      "input": {},
+      "output": {
+        "confirmation_id": "fOvd2Rlv6sPCvyKzfPvfznQUCbgXlL4JacUU8gWIlFJ1XtA5",
+        "expires_in_seconds": 300,
+        "cart": {
+          "cart_id": "bc9748c4-815a-4185-ac2d-9066d5ae3640",
+          "restaurant_id": "R068",
+          "status": "ACTIVE",
+          "items": [
+            {
+              "dish_id": "D1683",
+              "name": "Paneer Biryani (Combo)",
+              "quantity": 10,
+              "unit_price": 231.0,
+              "line_total": 2310.0
+            }
+          ],
+          "total": 2310.0
+        },
+        "estimated_eta_minutes": 39,
+        "requires_additional_confirmation": true
+      }
+    }
+  ],
+  "response": "**Order Preview**\n\n**Restaurant:** Masala Cafe 68\n\n**Selected Items:**\n- Paneer Biryani (Combo) x 10 (₹231.0 each) - Line Total: ₹2310.0\n\n**Total Price:** ₹2310.0\n**Estimated Delivery Time:** 39 minutes\n\n*(Note: This is a high-value order.)*\n\nWould you like to confirm and place this order?",
+  "latency_seconds": 9.79,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 5,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": [],
+  "high_value_confirmation": true
+}

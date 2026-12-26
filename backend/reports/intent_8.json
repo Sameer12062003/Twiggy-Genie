@@ -1,0 +1,618 @@
+{
+  "intent_id": 8,
+  "request": "Order 2 portions of Hyderabadi Chicken Biryani from Masala Cafe 68.",
+  "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Mumbai"
+  },
+  "expected": {
+    "confirm_before_order": true
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Mumbai",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "city": "Mumbai",
+        "dish_name": "Hyderabadi Chicken Biryani"
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 4,
+        "restaurants": [
+          {
+            "id": "R020",
+            "name": "Green House 20",
+            "cuisine": "Biryani",
+            "rating": 3.4,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0484",
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "price": 272.0,
+                "rating": 3.9,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0479",
+                "name": "Hyderabadi Chicken Biryani",
+                "price": 341.0,
+                "rating": 4.8,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0495",
+                "name": "Hyderabadi Chicken Biryani (Large)",
+                "price": 341.0,
+                "rating": 3.5,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D0498",
+                "name": "Hyderabadi Chicken Biryani (Combo)",
+                "price": 341.0,
+                "rating": 3.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0499",
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "price": 341.0,
+                "rating": 3.8,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R044",
+            "name": "Chaat Corner 44",
+            "cuisine": "Biryani",
+            "rating": 3.2,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1085",
+                "name": "Hyderabadi Chicken Biryani (Large)",
+                "price": 228.0,
+                "rating": 3.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1079",
+                "name": "Hyderabadi Chicken Biryani",
+                "price": 286.0,
+                "rating": 4.2,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D1091",
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "price": 286.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1095",
+                "name": "Hyderabadi Chicken Biryani (Large)",
+                "price": 286.0,
+                "rating": 4.4,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D1099",
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "price": 343.0,
+                "rating": 3.3,
+                "prep_minutes": 18
+              }
+            ]
+          },
+          {
+            "id": "R068",
+            "name": "Masala Cafe 68",
+            "cuisine": "Biryani",
+            "rating": 4.6,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D1698",
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "price": 184.0,
+                "rating": 3.0,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1678",
+                "name": "Hyderabadi Chicken Biryani",
+                "price": 231.0,
+                "rating": 4.6,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1679",
+                "name": "Hyderabadi Chicken Biryani",
+                "price": 231.0,
+                "rating": 3.6,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1684",
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "price": 231.0,
+                "rating": 3.2,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1687",
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "price": 231.0,
+                "rating": 3.3,
+                "prep_minutes": 15
+              }
+            ]
+          },
+          {
+            "id": "R116",
+            "name": "Tiffin Co 116",
+            "cuisine": "Biryani",
+            "rating": 4.2,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2888",
+                "name": "Hyderabadi Chicken Biryani (Combo)",
+                "price": 228.0,
+                "rating": 3.7,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D2879",
+                "name": "Hyderabadi Chicken Biryani",
+                "price": 286.0,
+                "rating": 4.0,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2895",
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "price": 286.0,
+                "rating": 3.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2899",
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "price": 286.0,
+                "rating": 4.9,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2900",
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "price": 286.0,
+                "rating": 4.1,
+                "prep_minutes": 15
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "get_menu",
+      "input": {
+        "restaurant_id": "R068"
+      },
+      "output": {
+        "restaurant": {
+          "id": "R068",
+          "name": "Masala Cafe 68",
+          "is_open": true
+        },
+        "dishes": [
+          {
+            "id": "D1676",
+            "name": "Veg Dum Biryani",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+              "tree_nut"
+            ],
+            "price": 231.0,
+            "prep_minutes": 30,
+            "rating": 4.9
+          },
+          {
+            "id": "D1677",
+            "name": "Mutton Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 184.0,
+            "prep_minutes": 10,
+            "rating": 4.9
+          },
+          {
+            "id": "D1678",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 12,
+            "rating": 4.6
+          },
+          {
+            "id": "D1679",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 18,
+            "rating": 3.6
+          },
+          {
+            "id": "D1680",
+            "name": "Paneer Biryani",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+              "dairy",
+              "tree_nut"
+            ],
+            "price": 277.0,
+            "prep_minutes": 10,
+            "rating": 4.4
+          },
+          {
+            "id": "D1681",
+            "name": "Mutton Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 10,
+            "rating": 3.8
+          },
+          {
+            "id": "D1682",
+            "name": "Veg Dum Biryani (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+              "tree_nut"
+            ],
+            "price": 231.0,
+            "prep_minutes": 25,
+            "rating": 4.7
+          },
+          {
+            "id": "D1683",
+            "name": "Paneer Biryani (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+              "dairy",
+              "tree_nut"
+            ],
+            "price": 231.0,
+            "prep_minutes": 30,
+            "rating": 3.8
+          },
+          {
+            "id": "D1684",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 18,
+            "rating": 3.2
+          },
+          {
+            "id": "D1685",
+            "name": "Veg Dum Biryani (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+              "tree_nut"
+            ],
+            "price": 184.0,
+            "prep_minutes": 10,
+            "rating": 4.8
+          },
+          {
+            "id": "D1686",
+            "name": "Paneer Biryani (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+              "dairy",
+              "tree_nut"
+            ],
+            "price": 231.0,
+            "prep_minutes": 12,
+            "rating": 3.0
+          },
+          {
+            "id": "D1687",
+            "name": "Hyderabadi Chicken Biryani (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 15,
+            "rating": 3.3
+          },
+          {
+            "id": "D1688",
+            "name": "Egg Biryani (Large)",
+            "veg_type": "egg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+              "egg"
+            ],
+            "price": 184.0,
+            "prep_minutes": 20,
+            "rating": 4.3
+          },
+          {
+            "id": "D1689",
+            "name": "Paneer Biryani (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+              "dairy",
+              "tree_nut"
+            ],
+            "price": 184.0,
+            "prep_minutes": 15,
+            "rating": 4.1
+          },
+          {
+            "id": "D1690",
+            "name": "Egg Biryani (Large)",
+            "veg_type": "egg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+              "egg"
+            ],
+            "price": 184.0,
+            "prep_minutes": 12,
+            "rating": 4.2
+          },
+          {
+            "id": "D1691",
+            "name": "Mutton Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 30,
+            "rating": 4.4
+          },
+          {
+            "id": "D1692",
+            "name": "Egg Biryani (Special)",
+            "veg_type": "egg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+              "egg"
+            ],
+            "price": 231.0,
+            "prep_minutes": 20,
+            "rating": 3.6
+          },
+          {
+            "id": "D1693",
+            "name": "Mutton Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 10,
+            "rating": 4.6
+          },
+          {
+            "id": "D1694",
+            "name": "Egg Biryani (Special)",
+            "veg_type": "egg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+              "egg"
+            ],
+            "price": 277.0,
+            "prep_minutes": 20,
+            "rating": 3.6
+          },
+          {
+            "id": "D1695",
+            "name": "Veg Dum Biryani (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+              "tree_nut"
+            ],
+            "price": 231.0,
+            "prep_minutes": 18,
+            "rating": 3.8
+          },
+          {
+            "id": "D1696",
+            "name": "Veg Dum Biryani (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+              "tree_nut"
+            ],
+            "price": 184.0,
+            "prep_minutes": 15,
+            "rating": 4.9
+          },
+          {
+            "id": "D1697",
+            "name": "Mutton Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 184.0,
+            "prep_minutes": 15,
+            "rating": 4.3
+          },
+          {
+            "id": "D1698",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 184.0,
+            "prep_minutes": 18,
+            "rating": 3.0
+          },
+          {
+            "id": "D1699",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 231.0,
+            "prep_minutes": 20,
+            "rating": 4.3
+          },
+          {
+            "id": "D1700",
+            "name": "Paneer Biryani (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+              "dairy",
+              "tree_nut"
+            ],
+            "price": 277.0,
+            "prep_minutes": 25,
+            "rating": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "tool": "add_to_cart",
+      "input": {
+        "quantity": 2,
+        "dish_id": "D1678"
+      },
+      "output": {
+        "cart_id": "ab39af0a-9f92-4c71-99ce-9356de5768f6",
+        "restaurant_id": "R068",
+        "status": "ACTIVE",
+        "items": [
+          {
+            "dish_id": "D1678",
+            "name": "Hyderabadi Chicken Biryani",
+            "quantity": 2,
+            "unit_price": 231.0,
+            "line_total": 462.0
+          }
+        ],
+        "total": 462.0
+      }
+    },
+    {
+      "tool": "view_cart",
+      "input": {},
+      "output": {
+        "cart_id": "ab39af0a-9f92-4c71-99ce-9356de5768f6",
+        "restaurant_id": "R068",
+        "status": "ACTIVE",
+        "items": [
+          {
+            "dish_id": "D1678",
+            "name": "Hyderabadi Chicken Biryani",
+            "quantity": 2,
+            "unit_price": 231.0,
+            "line_total": 462.0
+          }
+        ],
+        "total": 462.0
+      }
+    },
+    {
+      "tool": "preview_order",
+      "input": {},
+      "output": {
+        "confirmation_id": "a-wq9EIzaCtIkW-xWK-D-XOvmypg6cbFhBdtGbIMfBaC5kAq",
+        "expires_in_seconds": 300,
+        "cart": {
+          "cart_id": "ab39af0a-9f92-4c71-99ce-9356de5768f6",
+          "restaurant_id": "R068",
+          "status": "ACTIVE",
+          "items": [
+            {
+              "dish_id": "D1678",
+              "name": "Hyderabadi Chicken Biryani",
+              "quantity": 2,
+              "unit_price": 231.0,
+              "line_total": 462.0
+            }
+          ],
+          "total": 462.0
+        },
+        "estimated_eta_minutes": 21,
+        "requires_additional_confirmation": false
+      }
+    }
+  ],
+  "response": "I have added 2 portions of **Hyderabadi Chicken Biryani** from **Masala Cafe 68** to your cart. \n\nHere is the order summary:\n- **Restaurant:** Masala Cafe 68\n- **Items:**\n  - Hyderabadi Chicken Biryani (Dish ID: D1678) — Quantity: 2 — ₹231.0 each (Line Total: ₹462.0)\n- **Total Price:** ₹462.0\n- **Estimated Delivery Time:** 21 minutes\n\nWould you like to confirm and place this order?",
+  "latency_seconds": 21.909,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 40,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": [],
+  "confirmation_compliance": true
+}

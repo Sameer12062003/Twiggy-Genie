@@ -1,0 +1,10 @@
+intent_id,passed,budget_compliance,checked_recommendations,over_budget_recommendations,price_mismatches
+1,True,True,5,0,0
+7,True,,0,0,0
+13,True,True,13,0,0
+14,True,,0,0,0
+20,True,,0,0,0
+21,True,True,3,0,0
+27,True,True,8,0,0
+28,True,,0,0,0
+34,,,0,0,0

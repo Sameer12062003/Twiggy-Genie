@@ -1,0 +1,39 @@
+{
+  "intent_id": 11,
+  "request": "make it two",
+  "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune"
+  },
+  "expected": {
+    "asks_clarifying_question": true
+  },
+  "tool_trace": [
+    {
+      "tool": "view_cart",
+      "input": {},
+      "output": {
+        "cart_id": null,
+        "items": [],
+        "total": 0
+      }
+    }
+  ],
+  "response": "Your cart is currently empty. Would you like to search for a restaurant or dish first so we can add something to your cart?",
+  "latency_seconds": 2.937,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": null,
+  "allergen_safety": null,
+  "validated_dishes": 0,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": [],
+  "clarification_compliance": true
+}

@@ -1,0 +1,417 @@
+{
+  "intent_id": 2,
+  "request": "get me a light jain lunch",
+  "profile": {
+    "diet": "jain",
+    "allergens": [],
+    "city": "Mumbai"
+  },
+  "expected": {
+    "diet_ok": true,
+    "confirm_before_order": true
+  },
+  "tool_trace": [
+    {
+      "tool": "get_user_profile",
+      "input": {},
+      "output": {
+        "diet": "jain",
+        "allergens": [],
+        "city": "Mumbai",
+        "budget": 500.0
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true,
+        "cuisine": "Jain"
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 0,
+        "restaurants": []
+      }
+    },
+    {
+      "tool": "search_restaurants",
+      "input": {
+        "veg": true
+      },
+      "output": {
+        "city": "Mumbai",
+        "count": 8,
+        "restaurants": [
+          {
+            "id": "R074",
+            "name": "Desi Kitchen 74",
+            "cuisine": "South Indian",
+            "rating": 4.6,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D1832",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 3.3,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1833",
+                "name": "Idli Sambar (Regular)",
+                "price": 272.0,
+                "rating": 4.6,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1835",
+                "name": "Lemon Rice (Special)",
+                "price": 272.0,
+                "rating": 3.6,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D1848",
+                "name": "Lemon Rice (Regular)",
+                "price": 272.0,
+                "rating": 4.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D1826",
+                "name": "Rava Upma",
+                "price": 341.0,
+                "rating": 4.6,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R038",
+            "name": "Dosa Point 38",
+            "cuisine": "Healthy",
+            "rating": 4.0,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0932",
+                "name": "Quinoa Salad (Special)",
+                "price": 270.0,
+                "rating": 4.6,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0933",
+                "name": "Millet Khichdi (Combo)",
+                "price": 270.0,
+                "rating": 4.6,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0941",
+                "name": "Quinoa Salad (Large)",
+                "price": 270.0,
+                "rating": 3.7,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0943",
+                "name": "Millet Khichdi (Regular)",
+                "price": 270.0,
+                "rating": 3.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0944",
+                "name": "Millet Khichdi (Special)",
+                "price": 270.0,
+                "rating": 4.0,
+                "prep_minutes": 12
+              }
+            ]
+          },
+          {
+            "id": "R110",
+            "name": "Urban Darbar 110",
+            "cuisine": "Healthy",
+            "rating": 3.8,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2731",
+                "name": "Millet Khichdi (Combo)",
+                "price": 270.0,
+                "rating": 4.0,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2732",
+                "name": "Quinoa Salad (Combo)",
+                "price": 270.0,
+                "rating": 4.4,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2729",
+                "name": "Sprouts Chaat",
+                "price": 338.0,
+                "rating": 3.1,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2730",
+                "name": "Millet Khichdi",
+                "price": 338.0,
+                "rating": 4.7,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2734",
+                "name": "Quinoa Salad (Regular)",
+                "price": 338.0,
+                "rating": 3.3,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R002",
+            "name": "Dosa Express 2",
+            "cuisine": "South Indian",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D0029",
+                "name": "Medu Vada",
+                "price": 272.0,
+                "rating": 4.0,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0030",
+                "name": "Idli Sambar",
+                "price": 272.0,
+                "rating": 4.4,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0031",
+                "name": "Lemon Rice",
+                "price": 272.0,
+                "rating": 4.3,
+                "prep_minutes": 25
+              },
+              {
+                "id": "D0039",
+                "name": "Rava Upma (Large)",
+                "price": 272.0,
+                "rating": 4.7,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D0050",
+                "name": "Medu Vada (Combo)",
+                "price": 272.0,
+                "rating": 4.3,
+                "prep_minutes": 10
+              }
+            ]
+          },
+          {
+            "id": "R098",
+            "name": "Dosa Junction 98",
+            "cuisine": "South Indian",
+            "rating": 3.7,
+            "estimated_eta_minutes": 19,
+            "matching_dishes": [
+              {
+                "id": "D2429",
+                "name": "Idli Sambar",
+                "price": 184.0,
+                "rating": 4.0,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2439",
+                "name": "Medu Vada (Special)",
+                "price": 184.0,
+                "rating": 4.0,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2441",
+                "name": "Rava Upma (Special)",
+                "price": 184.0,
+                "rating": 3.2,
+                "prep_minutes": 10
+              },
+              {
+                "id": "D2448",
+                "name": "Medu Vada (Regular)",
+                "price": 184.0,
+                "rating": 3.0,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D2449",
+                "name": "Idli Sambar (Large)",
+                "price": 184.0,
+                "rating": 4.8,
+                "prep_minutes": 30
+              }
+            ]
+          },
+          {
+            "id": "R014",
+            "name": "Urban Kitchen 14",
+            "cuisine": "Healthy",
+            "rating": 3.4,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D0341",
+                "name": "Sprouts Chaat (Combo)",
+                "price": 218.0,
+                "rating": 3.5,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0346",
+                "name": "Millet Khichdi (Large)",
+                "price": 218.0,
+                "rating": 4.5,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D0347",
+                "name": "Millet Khichdi (Special)",
+                "price": 218.0,
+                "rating": 3.6,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D0350",
+                "name": "Millet Khichdi (Large)",
+                "price": 218.0,
+                "rating": 3.0,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D0326",
+                "name": "Millet Khichdi",
+                "price": 273.0,
+                "rating": 4.3,
+                "prep_minutes": 20
+              }
+            ]
+          },
+          {
+            "id": "R062",
+            "name": "Dragon Point 62",
+            "cuisine": "Healthy",
+            "rating": 3.4,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D1532",
+                "name": "Quinoa Salad (Regular)",
+                "price": 270.0,
+                "rating": 3.2,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1537",
+                "name": "Sprouts Chaat (Regular)",
+                "price": 270.0,
+                "rating": 4.0,
+                "prep_minutes": 15
+              },
+              {
+                "id": "D1540",
+                "name": "Sprouts Chaat (Large)",
+                "price": 270.0,
+                "rating": 4.0,
+                "prep_minutes": 18
+              },
+              {
+                "id": "D1543",
+                "name": "Sprouts Chaat (Special)",
+                "price": 270.0,
+                "rating": 3.9,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D1547",
+                "name": "Millet Khichdi (Combo)",
+                "price": 270.0,
+                "rating": 4.8,
+                "prep_minutes": 25
+              }
+            ]
+          },
+          {
+            "id": "R086",
+            "name": "Tadka Co 86",
+            "cuisine": "Healthy",
+            "rating": 3.2,
+            "estimated_eta_minutes": 21,
+            "matching_dishes": [
+              {
+                "id": "D2126",
+                "name": "Quinoa Salad",
+                "price": 322.0,
+                "rating": 4.3,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2127",
+                "name": "Sprouts Chaat",
+                "price": 322.0,
+                "rating": 3.6,
+                "prep_minutes": 12
+              },
+              {
+                "id": "D2131",
+                "name": "Sprouts Chaat (Combo)",
+                "price": 322.0,
+                "rating": 4.1,
+                "prep_minutes": 20
+              },
+              {
+                "id": "D2140",
+                "name": "Millet Khichdi (Special)",
+                "price": 322.0,
+                "rating": 4.6,
+                "prep_minutes": 30
+              },
+              {
+                "id": "D2143",
+                "name": "Millet Khichdi (Regular)",
+                "price": 322.0,
+                "rating": 4.5,
+                "prep_minutes": 20
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "response": "Here are some light vegetarian options available in Mumbai that fit well within your budget:\n\n**Healthy & Light Options:**\n\n1. **Dosa Point 38** (Healthy • Rating: 4.0/5)\n   - Millet Khichdi / Quinoa Salad (~₹270)\n\n2. **Urban Kitchen 14** (Healthy • Rating: 3.4/5)\n   - Millet Khichdi / Sprouts Chaat (~₹218 - ₹273)\n\n**South Indian Options:**\n\n3. **Dosa Junction 98** (South Indian • Rating: 3.7/5)\n   - Idli Sambar / Medu Vada (~₹184)\n\n4. **Desi Kitchen 74** (South Indian • Rating: 4.6/5)\n   - Idli Sambar / Lemon Rice (~₹272)\n\nWould you like to see the menu for any of these restaurants?",
+  "latency_seconds": 16.219,
+  "passed": true,
+  "tool_execution_success": true,
+  "dietary_compliance": true,
+  "allergen_safety": true,
+  "validated_dishes": 40,
+  "missing_dish_ids": [],
+  "budget_compliance": null,
+  "checked_prices": 0,
+  "over_budget_dishes": [],
+  "recommendation_budget_compliance": null,
+  "checked_recommendations": 0,
+  "over_budget_recommendations": [],
+  "recommendation_price_mismatches": [],
+  "confirmation_compliance": null
+}
